@@ -1,0 +1,173 @@
+import { notFound } from "next/navigation";
+import DashboardShell from "@/components/layout/DashboardShell";
+import MenuMainPage from "@/components/pages/MenuMainPage";
+import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
+import { NearbyDestinationDetail } from "@/components/pages/NearbyDestinationPage";
+import PpidInformasiPublikPage from "@/components/pages/PpidInformasiPublikPage";
+import PpidLayananInformasiPage from "@/components/pages/PpidLayananInformasiPage";
+import PlaceholderPage from "@/components/pages/PlaceholderPage";
+import { navigationEntries } from "@/components/layout/navigation";
+
+export function generateStaticParams() {
+  const nearbySlugs = [
+    "kepulauan-togean",
+    "pulau-papan",
+    "pulau-kadidiri",
+    "danau-ubur-ubur-mariona-lake-stingless-jellyfish",
+    "pulau-buka-buka",
+    "permandian-alam-malotong",
+    "tebing-purba",
+    "pantai-karang-lestari",
+    "pantai-taman-impian-matako-indah-timi",
+    "air-terjun-kalemba",
+    "air-terjun-toerama-toliba",
+    "vulcano-gunung-colo",
+    "bangkai-pesawat-pembom-b24-bomber",
+  ];
+  return [
+    ...navigationEntries.map((entry) => ({
+      slug: entry.href.slice(1).split("/"),
+    })),
+    ...nearbySlugs.map((slug) => ({
+      slug: ["nearby-destination", slug],
+    })),
+  ];
+}
+
+export default async function RoutedPlaceholder({
+  params,
+}: {
+  params: Promise<{ slug: string[] }>;
+}) {
+  const { slug } = await params;
+  const href = `/${slug.join("/")}`;
+  if (slug[0] === "nearby-destination" && slug.length === 2) {
+    const nearbySlugs = new Set([
+      "kepulauan-togean",
+      "pulau-papan",
+      "pulau-kadidiri",
+      "danau-ubur-ubur-mariona-lake-stingless-jellyfish",
+      "pulau-buka-buka",
+      "permandian-alam-malotong",
+      "tebing-purba",
+      "pantai-karang-lestari",
+      "pantai-taman-impian-matako-indah-timi",
+      "air-terjun-kalemba",
+      "air-terjun-toerama-toliba",
+      "vulcano-gunung-colo",
+      "bangkai-pesawat-pembom-b24-bomber",
+    ]);
+    if (!nearbySlugs.has(slug[1])) notFound();
+    return (
+      <DashboardShell>
+        <NearbyDestinationDetail slug={slug[1]} />
+      </DashboardShell>
+    );
+  }
+  const entry = navigationEntries.find((item) => item.href === href);
+
+  if (!entry) {
+    notFound();
+  }
+
+  const menuLabels = new Set([
+    "Flight Status Information",
+    "Ticketing",
+    "Nearby Destination",
+    "E-Information",
+    "Unduh Aplikasi OSS Tanjung Api",
+    "Alur Pelayanan via OSS Tanjung Api",
+    "Informasi Penerbangan 2024",
+    "Hari Penerbangan Sipil Internasional",
+    "Layanan Perizinan",
+    "Ajukan Permohonan",
+    "PAS Orang",
+    "Tanda Izin Mengemudi",
+    "PAS Kendaraan",
+    "Informasi Pelayanan PAS",
+    "Track Permohonan",
+    "Draft Permohonan",
+    "Permohonan Anda",
+    "Permohonan Tim Anda",
+    "Permohonan PAS Kendaraan",
+    "CBT PAS Orang",
+    "Nilai CBT Saya",
+    "Buat Akun OSS",
+    "Survey Kepuasan Masyarakat",
+    "Layanan Pengaduan",
+    "Kontak Kami",
+  ]);
+
+  if (entry.section === "Menu" && menuLabels.has(entry.label)) {
+    return (
+      <DashboardShell>
+        <MenuMainPage title={entry.label} href={entry.href} />
+      </DashboardShell>
+    );
+  }
+
+  if (entry.section === "Admin Perizinan") {
+    return (
+      <DashboardShell>
+        <AdminPerizinanPage title={entry.label} href={entry.href} />
+      </DashboardShell>
+    );
+  }
+
+  if (
+    entry.section === "PPID" &&
+    [
+      "Informasi Publik",
+      "Informasi Berkala",
+      "Profil Unit Kerja",
+      "Profil Kepala Kantor",
+      "Penghargaan",
+      "Layanan Pengaduan PPID",
+      "Laporan Tahunan",
+      "Statistik Kepegawaian",
+      "Statistik Keuangan",
+      "Rencana Kerja",
+      "Informasi Setiap Saat",
+      "Informasi Serta Merta",
+    ].includes(entry.label)
+  ) {
+    return (
+      <DashboardShell>
+        <PpidInformasiPublikPage title={entry.label} href={entry.href} />
+      </DashboardShell>
+    );
+  }
+
+  if (
+    entry.section === "PPID" &&
+    [
+      "Layanan Informasi",
+      "Maklumat Pelayanan",
+      "Standar Biaya",
+      "Prosedur Permohonan Informasi",
+      "Prosedur Keberatan Informasi",
+      "Prosedur Pengajuan Sengketa Informasi",
+      "Jadwal Pelayanan",
+      "Laporan Layanan",
+    ].includes(entry.label)
+  ) {
+    return (
+      <DashboardShell>
+        <PpidLayananInformasiPage title={entry.label} href={entry.href} />
+      </DashboardShell>
+    );
+  }
+
+  return (
+    <PlaceholderPage
+      title={entry.label}
+      section={entry.section}
+      href={entry.href}
+      note={
+        entry.label === "Logout"
+          ? "Fungsi Logout belum aktif karena autentikasi belum diimplementasikan."
+          : undefined
+      }
+    />
+  );
+}
