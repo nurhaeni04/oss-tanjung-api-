@@ -2,6 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./lib/supabase/database.types";
 
+function logClaimsVerificationFailure(error: unknown) {
+  const errorName =
+    error instanceof Error && /^[A-Za-z][A-Za-z0-9]*Error$/.test(error.name)
+      ? error.name
+      : "UnknownError";
+
+  console.warn("Supabase session claims could not be verified.", {
+    errorName,
+  });
+}
+
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -55,7 +66,16 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getClaims();
+  try {
+    const { error } = await supabase.auth.getClaims();
+    if (error) {
+      logClaimsVerificationFailure(error);
+      // Protected routes still make their access decision in server-side guards.
+    }
+  } catch (error) {
+    logClaimsVerificationFailure(error);
+    // Keep the existing cookies; protected routes still verify access server-side.
+  }
 
   supabaseResponse.headers.set(
     "Cache-Control",
