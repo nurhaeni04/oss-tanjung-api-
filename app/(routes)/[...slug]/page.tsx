@@ -7,6 +7,7 @@ import PpidInformasiPublikPage from "@/components/pages/PpidInformasiPublikPage"
 import PpidLayananInformasiPage from "@/components/pages/PpidLayananInformasiPage";
 import PlaceholderPage from "@/components/pages/PlaceholderPage";
 import { navigationEntries } from "@/components/layout/navigation";
+import { requireInternalAccess } from "@/lib/supabase/require-internal-access";
 
 export function generateStaticParams() {
   const nearbySlugs = [
@@ -39,6 +40,8 @@ export default async function RoutedPlaceholder({
 }: {
   params: Promise<{ slug: string[] }>;
 }) {
+  await requireInternalAccess();
+
   const { slug } = await params;
   const href = `/${slug.join("/")}`;
   if (slug[0] === "nearby-destination" && slug.length === 2) {

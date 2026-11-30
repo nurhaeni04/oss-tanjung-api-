@@ -1,5 +1,9 @@
 import DashboardShell from "@/components/layout/DashboardShell";
 import { menuGroups } from "@/components/layout/navigation";
+import { requireInternalAccess } from "@/lib/supabase/require-internal-access";
+import { connection } from "next/server";
+
+export const instant = false;
 
 const dashboardModules = [
   {
@@ -24,7 +28,10 @@ const dashboardModules = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  await requireInternalAccess();
+
   const menuCount = menuGroups.reduce(
     (total, group) =>
       total +

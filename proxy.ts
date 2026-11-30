@@ -4,10 +4,36 @@ import type { Database } from "./lib/supabase/database.types";
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !supabasePublishableKey) {
+    const pathname = request.nextUrl.pathname;
+    if (
+      pathname === "/login" ||
+      pathname === "/access-denied" ||
+      pathname === "/api/supabase-health"
+    ) {
+      supabaseResponse.headers.set(
+        "Cache-Control",
+        "private, no-store, max-age=0",
+      );
+      return supabaseResponse;
+    }
+
+    return NextResponse.json(
+      { error: "Supabase authentication is not configured." },
+      {
+        status: 503,
+        headers: { "Cache-Control": "private, no-store, max-age=0" },
+      },
+    );
+  }
 
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    supabaseUrl,
+    supabasePublishableKey,
     {
       cookies: {
         getAll() {
@@ -30,6 +56,11 @@ export async function proxy(request: NextRequest) {
   );
 
   await supabase.auth.getClaims();
+
+  supabaseResponse.headers.set(
+    "Cache-Control",
+    "private, no-store, max-age=0",
+  );
 
   return supabaseResponse;
 }
