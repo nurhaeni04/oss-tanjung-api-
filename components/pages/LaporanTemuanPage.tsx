@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type FindingStatus = "Sudah Dilakukan Tindakan" | "Belum Dilakukan Tindakan";
 
@@ -45,6 +50,7 @@ const statuses: FindingStatus[] = ["Belum Dilakukan Tindakan", "Sudah Dilakukan 
 
 export default function LaporanTemuanPage() {
   const [items, setItems] = useState<FindingItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(7303);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<FindingForm>(emptyForm);
@@ -84,6 +90,7 @@ export default function LaporanTemuanPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus laporan temuan yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => current === id ? remaining[0]?.id ?? null : current);
@@ -121,7 +128,7 @@ export default function LaporanTemuanPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={disabledIconButton}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={disabledIconButton}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={smallIconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={disabledIconButton}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className={addButton}>+ Add</button>
           </div>
@@ -136,7 +143,7 @@ export default function LaporanTemuanPage() {
               return (
                 <div key={status}>
                   <div className="border-b border-slate-200 px-5 py-3 text-xs font-semibold text-slate-800">{status} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{grouped.length}</span></div>
-                  {grouped.length > 0 && <div className="divide-y divide-slate-200">{grouped.map((item) => <FindingRow key={item.id} item={item} isSelected={item.id === selectedId} onSelect={() => setSelectedId(item.id)} onEdit={() => { setSelectedId(item.id); openEditForm(item); }} onDelete={() => deleteItem(item.id)} />)}</div>}
+                  {grouped.length > 0 && <div className="divide-y divide-slate-200">{grouped.map((item) => <FindingRow key={item.id} item={item} isSelected={item.id === selectedId} selectionMode={selection.selectionMode} checked={selection.selectedIds.has(item.id)} onSelect={() => setSelectedId(item.id)} onToggle={() => selection.toggleSelected(item.id)} onEdit={() => { setSelectedId(item.id); openEditForm(item); }} onDelete={() => deleteItem(item.id)} />)}</div>}
                 </div>
               );
             })}
@@ -153,9 +160,10 @@ export default function LaporanTemuanPage() {
   );
 }
 
-function FindingRow({ item, isSelected, onSelect, onEdit, onDelete }: { item: FindingItem; isSelected: boolean; onSelect: () => void; onEdit: () => void; onDelete: () => void }) {
+function FindingRow({ item, isSelected, selectionMode, checked, onSelect, onToggle, onEdit, onDelete }: { item: FindingItem; isSelected: boolean; selectionMode: boolean; checked: boolean; onSelect: () => void; onToggle: () => void; onEdit: () => void; onDelete: () => void }) {
   return (
     <div className={`group flex gap-3 px-4 py-3 ${isSelected ? "bg-rose-100" : "hover:bg-slate-50"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center text-slate-300"><WarningIcon /></span>
         <span className="min-w-0">
@@ -212,7 +220,12 @@ function FindingDrawer({ form, formError, onChange, onDocumentationChange, onCan
             <label className={fieldLabel}>Tanggal*<input type="date" value={form.date} onChange={(event) => onChange("date", event.target.value)} className={inputStyle} /></label>
             <div><p className={fieldTitle}>Hari*</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{days.map((day) => <button key={day} type="button" onClick={() => onChange("day", day)} className={segmentedButton(form.day === day)}>{day}</button>)}</div></div>
             <label className={fieldLabel}>Jam*<input type="time" value={form.time} onChange={(event) => onChange("time", event.target.value)} className={inputStyle} /></label>
-            <label className={fieldLabel}>Nama Pelapor*<select value={form.reporter} disabled onChange={(event) => onChange("reporter", event.target.value)} className={`${inputStyle} cursor-not-allowed text-slate-400`}><option value="">{form.reporter || "Opsi belum tersedia"}</option></select><span className="mt-1 block text-xs font-normal text-slate-400">Daftar opsi tidak terlihat pada referensi.</span></label>
+            <label className={fieldLabel}>Nama Pelapor*
+              <select value={form.reporter} onChange={(event) => onChange("reporter", event.target.value)} className={inputStyle}>
+                <option value="">Pilih nama pelapor</option>
+                {Array.from(new Set(demoItems.map((item) => item.reporter))).map((reporter) => <option key={reporter} value={reporter}>{reporter}</option>)}
+              </select>
+            </label>
             <label className={fieldLabel}>Nama Temuan*<input type="text" value={form.finding} onChange={(event) => onChange("finding", event.target.value)} className={inputStyle} /></label>
             <UploadField label="Dokumentasi*" source={form.documentation} onChange={(event) => onDocumentationChange("documentation", event)} />
             <UploadField label="Dokumentasi 2*" source={form.documentation2} onChange={(event) => onDocumentationChange("documentation2", event)} />

@@ -11,6 +11,7 @@ export type Database = {
           birth_date: string;
           gender: "Laki-laki" | "Perempuan";
           phone: string;
+          avatar_path: string | null;
           is_active: boolean;
           disabled_at: string | null;
           created_at: string;
@@ -25,6 +26,7 @@ export type Database = {
           birth_date: string;
           gender: "Laki-laki" | "Perempuan";
           phone: string;
+          avatar_path?: string | null;
           is_active?: boolean;
           disabled_at?: string | null;
           created_at?: string;
@@ -36,6 +38,7 @@ export type Database = {
           birth_date?: string;
           gender?: "Laki-laki" | "Perempuan";
           phone?: string;
+          avatar_path?: string | null;
         };
         Relationships: [];
       };

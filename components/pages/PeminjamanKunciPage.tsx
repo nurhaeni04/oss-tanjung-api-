@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import SignaturePad from "@/components/pages/avsec/SignaturePad";
 
 type KeyLoanForm = {
   date: string;
@@ -8,7 +9,7 @@ type KeyLoanForm = {
   key: string;
   pickupTime: string;
   returnTime: string;
-  signature: null;
+  signature: string | null;
   status: string;
 };
 
@@ -42,6 +43,13 @@ export default function PeminjamanKunciPage() {
 
     setSavedForm({ ...form });
     setFormError(null);
+    setIsFormOpen(false);
+  }
+
+  function openForm() {
+    setForm({ ...emptyForm });
+    setFormError(null);
+    setIsFormOpen(true);
   }
 
   function closeForm() {
@@ -58,7 +66,21 @@ export default function PeminjamanKunciPage() {
           <span className="font-medium text-slate-700">Peminjaman Kunci</span>
         </div>
         <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-slate-500">
-          {savedForm ? "Data Peminjaman Kunci tersimpan sementara pada state lokal." : "Form Peminjaman Kunci tersedia melalui panel formulir."}
+          {savedForm ? (
+            <article className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm">
+              <h1 className="text-base font-semibold text-slate-800">Data Peminjaman Kunci</h1>
+              <DetailField label="Tanggal" value={savedForm.date} />
+              <DetailField label="Nama Peminjam" value={savedForm.borrower} />
+              <DetailField label="Kunci" value={savedForm.key} />
+              <DetailField label="Jam Ambil" value={savedForm.pickupTime} />
+              <DetailField label="Jam Kembali" value={savedForm.returnTime} />
+              <DetailField label="Keterangan" value={savedForm.status} />
+              {savedForm.signature && <img src={savedForm.signature} alt="Tanda tangan peminjam" className="mt-4 h-24 w-full border border-slate-200 object-contain" />}
+              <button type="button" onClick={openForm} className="mt-5 rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600">
+                Tambah Data
+              </button>
+            </article>
+          ) : "Form Peminjaman Kunci tersedia melalui panel formulir."}
         </div>
       </div>
 
@@ -67,6 +89,7 @@ export default function PeminjamanKunciPage() {
           form={form}
           formError={formError}
           onChange={updateField}
+          onSignatureChange={(value) => updateField("signature", value)}
           onCancel={closeForm}
           onSubmit={saveForm}
         />
@@ -79,12 +102,14 @@ function KeyLoanDrawer({
   form,
   formError,
   onChange,
+  onSignatureChange,
   onCancel,
   onSubmit,
 }: {
   form: KeyLoanForm;
   formError: string | null;
   onChange: <K extends keyof KeyLoanForm>(field: K, value: KeyLoanForm[K]) => void;
+  onSignatureChange: (value: string | null) => void;
   onCancel: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -109,7 +134,7 @@ function KeyLoanDrawer({
           <InputField label="Kunci" required value={form.key} onChange={(event) => onChange("key", event.target.value)} />
           <InputField label="Jam Ambil" required type="time" value={form.pickupTime} onChange={(event) => onChange("pickupTime", event.target.value)} />
           <InputField label="Jam Kembali" type="time" value={form.returnTime} onChange={(event) => onChange("returnTime", event.target.value)} />
-          <SignatureField />
+          <SignaturePad label="Tanda Tangan" value={form.signature} onChange={onSignatureChange} />
           <SegmentField label="Keterangan" required value={form.status} options={["Sudah Kembali", "Belum Kembali"]} onChange={(value) => onChange("status", value)} />
         </form>
       </section>
@@ -121,16 +146,12 @@ function InputField({ label, required = false, type = "text", value, onChange }:
   return <label className="block text-sm text-slate-600">{label}{required && <span className="ml-1 text-red-500">*</span>}<input required={required} type={type} value={value} onChange={onChange} className={fieldClassName} /></label>;
 }
 
-function SignatureField() {
-  return <div><span className="text-sm text-slate-600">Tanda Tangan<span className="ml-1 text-red-500">*</span></span><div className="mt-2 flex h-52 flex-col items-center justify-center rounded-md border border-slate-300 text-sm text-slate-600"><LockIcon /><span className="mt-3">Tap to unlock</span></div></div>;
-}
-
 function SegmentField({ label, required = false, value, options, onChange }: { label: string; required?: boolean; value: string; options: string[]; onChange: (value: string) => void }) {
   return <fieldset><legend className="text-sm text-slate-600">{label}{required && <span className="ml-1 text-red-500">*</span>}</legend><div className="mt-2 grid grid-cols-2 gap-1">{options.map((option) => <button type="button" key={option} onClick={() => onChange(option)} className={`border px-2 py-2.5 text-sm transition ${value === option ? "border-red-400 bg-red-50 text-red-600" : "border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"}`}>{option}</button>)}</div></fieldset>;
 }
 
 const fieldClassName = "mt-2 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100";
 
-function LockIcon() {
-  return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" /></svg>;
+function DetailField({ label, value }: { label: string; value: string }) {
+  return <p className="mt-4"><span className="block text-xs text-slate-500">{label}</span><span className="mt-1 block text-sm text-slate-800">{value || "—"}</span></p>;
 }

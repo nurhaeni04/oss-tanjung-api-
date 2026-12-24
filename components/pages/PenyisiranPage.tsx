@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type Documentation = {
   name: string;
@@ -104,6 +109,7 @@ const demoItems: SweepingItem[] = [
 
 export default function PenyisiranPage() {
   const [items, setItems] = useState<SweepingItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<SweepingForm>(emptyForm);
@@ -232,9 +238,9 @@ export default function PenyisiranPage() {
             <button type="button" aria-label="Filter" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
               <FilterIcon />
             </button>
-            <button type="button" aria-label="Pilih data" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}>
               <CheckSquareIcon />
-            </button>
+            </SelectionModeButton>
             <button
               type="button"
               onClick={openAddForm}
@@ -258,7 +264,10 @@ export default function PenyisiranPage() {
                     key={item.id}
                     item={item}
                     selected={item.id === selectedId}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
                     onSelect={() => setSelectedId(item.id)}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => openEditForm(item)}
                     onDelete={() => deleteItem(item.id)}
                   />
@@ -307,19 +316,27 @@ export default function PenyisiranPage() {
 function SweepingRow({
   item,
   selected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: SweepingItem;
   selected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const summary = item.departureNote || item.additionalNote;
   return (
     <div className={`p-3 ${selected ? "bg-red-100" : "bg-white"}`}>
+      <div className="flex items-start gap-2">
+        {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex w-full items-center gap-3 text-left">
         <DocumentationPreview media={item.documentation[0]} className="h-14 w-14 shrink-0 rounded-full" />
         <span className="min-w-0 flex-1">
@@ -328,10 +345,11 @@ function SweepingRow({
         </span>
         {summary && <span className="max-w-28 truncate text-right text-[10px] text-slate-500">{summary}</span>}
       </button>
+      </div>
       <div className="mt-3 flex justify-end gap-3 text-slate-500">
         <button type="button" aria-label="Hapus penyisiran" onClick={onDelete} className="hover:text-red-500"><TrashIcon /></button>
         <button type="button" aria-label="Edit penyisiran" onClick={onEdit} className="hover:text-blue-600"><EditIcon /></button>
-        <button type="button" aria-label="Aksi email belum tersedia" disabled className="cursor-not-allowed opacity-60"><MailIcon /></button>
+        <button type="button" aria-label="Kirim email" onClick={() => { if (item.email) window.location.href = `mailto:${item.email}`; else window.alert("Alamat email belum tersedia."); }} className="hover:text-blue-600"><MailIcon /></button>
         <button type="button" aria-label="Aksi referensi belum tersedia" disabled className="cursor-not-allowed opacity-60"><CircleArrowIcon /></button>
       </div>
     </div>
@@ -363,7 +381,7 @@ function DetailPanel({
         <h1 className="text-base font-medium text-slate-800">{formatDate(item.date)}</h1>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Hapus penyisiran" onClick={onDelete} className={`${iconButton} text-red-500`}><TrashIcon /></button>
-          <button type="button" aria-label="Aksi email belum tersedia" disabled className={`${iconButton} cursor-not-allowed opacity-50`}><MailIcon /></button>
+          <button type="button" aria-label="Kirim email" onClick={() => { if (item.email) window.location.href = `mailto:${item.email}`; else window.alert("Alamat email belum tersedia."); }} className={iconButton}><MailIcon /></button>
           <button type="button" onClick={onEdit} className="rounded-md bg-red-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-600"><EditIcon /> <span className="ml-1">Edit</span></button>
           <button type="button" aria-label="Data sebelumnya" disabled={!hasPrevious} onClick={onPrevious} className={`${iconButton} ${hasPrevious ? "" : "cursor-not-allowed opacity-50"}`}><ChevronLeftIcon /></button>
           <button type="button" aria-label="Data berikutnya" disabled={!hasNext} onClick={onNext} className={`${iconButton} ${hasNext ? "" : "cursor-not-allowed opacity-50"}`}><ChevronRightIcon /></button>

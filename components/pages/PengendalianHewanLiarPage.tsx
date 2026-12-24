@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type AnimalControlItem = {
   id: number;
@@ -65,6 +70,7 @@ const emptyForm: AnimalControlForm = {
 
 export default function PengendalianHewanLiarPage() {
   const [items, setItems] = useState<AnimalControlItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<AnimalControlForm>(emptyForm);
@@ -114,6 +120,7 @@ export default function PengendalianHewanLiarPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus laporan pengendalian hewan liar yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => (current === id ? remaining[0]?.id ?? null : current));
@@ -166,7 +173,7 @@ export default function PengendalianHewanLiarPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600"><span aria-hidden="true">+</span> Add</button>
           </div>
@@ -183,7 +190,10 @@ export default function PengendalianHewanLiarPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
                     onSelect={() => setSelectedId(item.id)}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => {
                       setSelectedId(item.id);
                       setForm(toForm(item));
@@ -234,18 +244,25 @@ export default function PengendalianHewanLiarPage() {
 function AnimalControlRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: AnimalControlItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`flex gap-3 p-3 ${isSelected ? "bg-red-100" : "bg-white"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <img src={item.documentation ?? demoDocumentation} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
         <span className="min-w-0">
@@ -257,7 +274,7 @@ function AnimalControlRow({
       <div className="flex items-end gap-2 pb-1 text-slate-500">
         <button type="button" aria-label="Hapus laporan" onClick={onDelete} className="hover:text-red-500"><TrashIcon /></button>
         <button type="button" aria-label="Edit laporan" onClick={onEdit} className="hover:text-blue-600"><EditIcon /></button>
-        <button type="button" aria-label="Kirim email belum tersedia" disabled className="cursor-not-allowed opacity-70"><MailIcon /></button>
+        <button type="button" aria-label="Kirim email" onClick={() => { if (item.email) window.location.href = `mailto:${item.email}`; else window.alert("Alamat email belum tersedia."); }} className="hover:text-blue-600"><MailIcon /></button>
         <button type="button" aria-label="Aksi referensi belum tersedia" disabled className="cursor-not-allowed opacity-70"><CircleArrowIcon /></button>
       </div>
     </div>
@@ -289,7 +306,7 @@ function AnimalControlDetail({
         <h1 className="text-base font-medium text-slate-800">{formatDate(item.date)}</h1>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Hapus laporan" onClick={onDelete} className={`${iconButton} text-red-500`}><TrashIcon /></button>
-          <button type="button" aria-label="Kirim email belum tersedia" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><MailIcon /></button>
+          <button type="button" aria-label="Kirim email" onClick={() => { if (item.email) window.location.href = `mailto:${item.email}`; else window.alert("Alamat email belum tersedia."); }} className={iconButton}><MailIcon /></button>
           <button type="button" onClick={onEdit} className="rounded-md bg-red-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-600"><EditIcon /><span className="ml-1">Edit</span></button>
           <button type="button" aria-label="Data sebelumnya" disabled={!hasPrevious} onClick={onPrevious} className={`${iconButton} ${hasPrevious ? "" : "cursor-not-allowed opacity-50"}`}><ChevronLeftIcon /></button>
           <button type="button" aria-label="Data berikutnya" disabled={!hasNext} onClick={onNext} className={`${iconButton} ${hasNext ? "" : "cursor-not-allowed opacity-50"}`}><ChevronRightIcon /></button>

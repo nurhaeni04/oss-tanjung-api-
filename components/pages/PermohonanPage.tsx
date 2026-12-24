@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 type Tab = "mine" | "employees";
@@ -136,6 +136,7 @@ const initialEmployeeRequests: EmployeeRequest[] = [
   createEmployeeRequest("reference-employee-6", "Nurul Fahria"),
   createEmployeeRequest("reference-employee-7", "Taufik Djuru"),
 ];
+const employeeRequestsStorageKey = "oss-permohonan-employee-requests";
 
 function createEmployeeRequest(id: string, fullName: string, values: Partial<EmployeeRequest> = {}): EmployeeRequest {
   return {
@@ -157,6 +158,48 @@ function createEmployeeRequest(id: string, fullName: string, values: Partial<Emp
     status: "Permohonan Disetujui",
     ...values,
   };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isEmployeeRequestArray(value: unknown): value is EmployeeRequest[] {
+  const fields: Array<keyof EmployeeRequest> = [
+    "id",
+    "date",
+    "fullName",
+    "nip",
+    "unit",
+    "exitTime",
+    "returnTime",
+    "duration",
+    "reason",
+    "validator",
+    "validatedAt",
+    "note",
+    "returnTimeFiller",
+    "returnTimeTimestamp",
+    "returnTimeLocation",
+    "status",
+  ];
+
+  return Array.isArray(value) && value.every((item) =>
+    isRecord(item) && fields.every((field) => typeof item[field] === "string"),
+  );
+}
+
+function mergeEmployeeRequests(
+  initial: EmployeeRequest[],
+  stored: EmployeeRequest[],
+): EmployeeRequest[] {
+  const storedById = new Map(stored.map((request) => [request.id, request]));
+  const initialIds = new Set(initial.map((request) => request.id));
+
+  return [
+    ...initial.map((request) => ({ ...request, ...storedById.get(request.id) })),
+    ...Array.from(storedById.values()).filter((request) => !initialIds.has(request.id)),
+  ];
 }
 
 function createMyRequest(date: string, reason: string): MyRequest {
@@ -181,6 +224,8 @@ export default function PermohonanPage() {
   const [tab, setTab] = useState<Tab>("mine");
   const [myRequests] = useState(initialMyRequests);
   const [employeeRequests, setEmployeeRequests] = useState<EmployeeRequest[]>(initialEmployeeRequests);
+  const [employeeRequestsLoaded, setEmployeeRequestsLoaded] = useState(false);
+  const [employeeStorageError, setEmployeeStorageError] = useState("");
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(initialMyRequests[0]?.id ?? null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(initialEmployeeRequests[0]?.id ?? null);
   const [selectedEmployeeDetailId, setSelectedEmployeeDetailId] = useState<string | null>(null);
@@ -192,6 +237,26 @@ export default function PermohonanPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [form, setForm] = useState<EmployeeForm>({ ...initialEmployeeForm });
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(employeeRequestsStorageKey);
+        if (saved !== null) {
+          const parsed: unknown = JSON.parse(saved);
+          if (!isEmployeeRequestArray(parsed)) {
+            throw new Error("Stored employee requests have an invalid format.");
+          }
+          setEmployeeRequests(mergeEmployeeRequests(initialEmployeeRequests, parsed));
+        }
+        setEmployeeRequestsLoaded(true);
+      } catch {
+        setEmployeeStorageError("Data permohonan pegawai lokal tidak dapat dimuat. Perubahan dinonaktifkan agar data tersimpan tidak tertimpa.");
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const filteredRequests = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -214,6 +279,41 @@ export default function PermohonanPage() {
     setSelectedEmployeeDetailId(null);
     setIsFilterOpen(false);
     setIsEmployeeSelectionMode(false);
+    setCheckedEmployeeIds([]);
+  }
+
+  function toggleEmployeeSelectionMode() {
+    if (!employeeRequestsLoaded) return;
+    if (isEmployeeSelectionMode) setCheckedEmployeeIds([]);
+    setIsEmployeeSelectionMode((current) => !current);
+  }
+
+  function persistEmployeeRequests(nextRequests: EmployeeRequest[]) {
+    if (!employeeRequestsLoaded) return false;
+    try {
+      window.localStorage.setItem(employeeRequestsStorageKey, JSON.stringify(nextRequests));
+      setEmployeeRequests(nextRequests);
+      setEmployeeStorageError("");
+      return true;
+    } catch {
+      setEmployeeStorageError("Perubahan permohonan pegawai tidak dapat disimpan di penyimpanan lokal.");
+      return false;
+    }
+  }
+
+  function markSelectedEmployeesReturned() {
+    if (!employeeRequestsLoaded || checkedEmployeeIds.length === 0) return;
+
+    const confirmed = window.confirm(
+      `Tandai ${checkedEmployeeIds.length} permohonan pegawai sebagai Telah Kembali?`,
+    );
+    if (!confirmed) return;
+
+    const selectedIds = new Set(checkedEmployeeIds);
+    const updatedRequests = employeeRequests.map((request) =>
+      selectedIds.has(request.id) ? { ...request, status: "Telah Kembali" } : request,
+    );
+    if (persistEmployeeRequests(updatedRequests)) setCheckedEmployeeIds([]);
   }
 
   function openEmployeeForm() {
@@ -234,19 +334,26 @@ export default function PermohonanPage() {
 
   function saveEmployeeRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!employeeRequestsLoaded) {
+      setFormError("Penyimpanan data permohonan belum tersedia.");
+      return;
+    }
     if (!form.reason.trim()) {
       setFormError("Alasan Izin wajib diisi.");
       return;
     }
 
-    const request = createEmployeeRequest(`employee-${Date.now()}`, form.fullName, {
+    const request = createEmployeeRequest(`employee-${globalThis.crypto.randomUUID()}`, form.fullName, {
       date: form.date,
       nip: form.nip,
       unit: form.unit,
       exitTime: form.exitTime,
       reason: form.reason,
     });
-    setEmployeeRequests((current) => [...current, request]);
+    if (!persistEmployeeRequests([...employeeRequests, request])) {
+      setFormError("Permohonan tidak dapat disimpan di penyimpanan lokal.");
+      return;
+    }
     setSelectedEmployeeId(request.id);
     setSelectedEmployeeDetailId(request.id);
     closeEmployeeForm();
@@ -262,12 +369,13 @@ export default function PermohonanPage() {
               <span aria-hidden="true">›</span>
               <span className="truncate font-medium text-slate-700">Permohonan</span>
             </div>
-            {tab === "employees" && <button type="button" onClick={openEmployeeForm} className={addButton}>+ Add</button>}
+            {tab === "employees" && <button type="button" onClick={openEmployeeForm} disabled={!employeeRequestsLoaded} className={addButton}>+ Add</button>}
           </div>
           <div className="mt-4 flex gap-2 overflow-x-auto">
             <TabButton active={tab === "mine"} onClick={() => changeTab("mine")}>Permohonan Izin Saya</TabButton>
             <TabButton active={tab === "employees"} onClick={() => changeTab("employees")}>Permohonan Izin Pegawai</TabButton>
           </div>
+          {tab === "employees" && employeeStorageError && <p role="alert" className="mt-3 text-sm text-red-600">{employeeStorageError}</p>}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
@@ -288,9 +396,11 @@ export default function PermohonanPage() {
               isSelectionMode={isEmployeeSelectionMode}
               checkedIds={checkedEmployeeIds}
               onSelect={setSelectedEmployeeId}
-              onToggleSelectionMode={() => setIsEmployeeSelectionMode((current) => !current)}
+              onToggleSelectionMode={toggleEmployeeSelectionMode}
               onToggleChecked={(id) => setCheckedEmployeeIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])}
               onToggleAll={(ids) => setCheckedEmployeeIds((current) => ids.every((id) => current.includes(id)) ? current.filter((id) => !ids.includes(id)) : Array.from(new Set([...current, ...ids])))}
+              onMarkReturned={markSelectedEmployeesReturned}
+              actionsDisabled={!employeeRequestsLoaded}
               onOpenDetail={setSelectedEmployeeDetailId}
               onBack={() => setSelectedEmployeeDetailId(null)}
               onOpenFilter={() => setIsFilterOpen(true)}
@@ -407,6 +517,8 @@ function EmployeeRequestsPanel({
   onToggleSelectionMode,
   onToggleChecked,
   onToggleAll,
+  onMarkReturned,
+  actionsDisabled,
   onOpenDetail,
   onBack,
   onOpenFilter,
@@ -420,6 +532,8 @@ function EmployeeRequestsPanel({
   onToggleSelectionMode: () => void;
   onToggleChecked: (id: string) => void;
   onToggleAll: (ids: string[]) => void;
+  onMarkReturned: () => void;
+  actionsDisabled: boolean;
   onOpenDetail: (id: string) => void;
   onBack: () => void;
   onOpenFilter: () => void;
@@ -433,19 +547,20 @@ function EmployeeRequestsPanel({
           <h1 className="text-base font-medium text-slate-800">Tabel Izin Keluar Pegawai</h1>
           <div className="flex items-center gap-2 text-slate-400">
             <button type="button" aria-label="Filter" onClick={onOpenFilter} className={iconButton}><FilterIcon /></button>
-            <button type="button" aria-label="Mode pilih data" aria-pressed={isSelectionMode} onClick={onToggleSelectionMode} className={`${iconButton} ${isSelectionMode ? "bg-red-50 text-red-600" : ""}`}><CheckboxIcon /></button>
+            <button type="button" aria-label="Mode pilih data" aria-pressed={isSelectionMode} onClick={onToggleSelectionMode} disabled={actionsDisabled} className={`${iconButton} ${isSelectionMode ? "bg-red-50 text-red-600" : ""}`}><CheckboxIcon /></button>
+            {checkedIds.length > 0 && <button type="button" onClick={onMarkReturned} disabled={actionsDisabled} className={actionButton}>Telah Kembali</button>}
             <button type="button" aria-label="Toolbar" disabled className={iconButton}><MoreIcon /></button>
           </div>
         </div>
-        <div className="grid grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)] gap-3 border-b border-slate-200 px-4 py-3 text-xs font-medium text-slate-500">
-          <span>{isSelectionMode && <input type="checkbox" aria-label="Pilih semua pegawai" checked={requests.length > 0 && requests.every((request) => checkedIds.includes(request.id))} onChange={() => onToggleAll(requests.map((request) => request.id))} />}</span>
-          <span>Nama Lengkap</span><span>NIP/NIK</span><span>Nama Unit</span>
+        <div className="grid grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)] gap-3 border-b border-slate-200 px-4 py-3 text-xs font-medium text-slate-500">
+          <span>{isSelectionMode && <input type="checkbox" aria-label="Pilih semua pegawai" disabled={actionsDisabled} checked={requests.length > 0 && requests.every((request) => checkedIds.includes(request.id))} onChange={() => onToggleAll(requests.map((request) => request.id))} />}</span>
+          <span>Nama Lengkap</span><span>NIP/NIK</span><span>Nama Unit</span><span>Status</span>
         </div>
         <div className="max-h-[28rem] overflow-y-auto">
           {requests.length > 0 ? requests.map((request) => (
-            <div role="button" tabIndex={0} key={request.id} onClick={() => onSelect(request.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSelect(request.id); }} className={`grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)] gap-3 border-b border-slate-100 px-4 py-3 text-left text-sm text-slate-700 ${selectedId === request.id ? "bg-red-50 ring-inset ring-1 ring-red-200" : "hover:bg-slate-50"}`}>
-              <span>{isSelectionMode && <input type="checkbox" aria-label={`Pilih ${request.fullName}`} checked={checkedIds.includes(request.id)} onClick={(event) => event.stopPropagation()} onChange={() => onToggleChecked(request.id)} />}</span>
-              <span className="truncate">{request.fullName || "—"}</span><span className="truncate">{request.nip || "—"}</span><span className="truncate">{request.unit || "—"}</span>
+            <div role="button" tabIndex={0} key={request.id} onClick={() => onSelect(request.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onSelect(request.id); }} className={`grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)] gap-3 border-b border-slate-100 px-4 py-3 text-left text-sm text-slate-700 ${selectedId === request.id ? "bg-red-50 ring-inset ring-1 ring-red-200" : "hover:bg-slate-50"}`}>
+              <span>{isSelectionMode && <input type="checkbox" aria-label={`Pilih ${request.fullName}`} disabled={actionsDisabled} checked={checkedIds.includes(request.id)} onClick={(event) => event.stopPropagation()} onChange={() => onToggleChecked(request.id)} />}</span>
+              <span className="truncate">{request.fullName || "—"}</span><span className="truncate">{request.nip || "—"}</span><span className="truncate">{request.unit || "—"}</span><span className={`truncate text-xs font-medium ${request.status === "Telah Kembali" ? "text-emerald-700" : "text-blue-700"}`}>{request.status}</span>
             </div>
           )) : <p className="p-6 text-sm text-slate-500">Belum ada data pegawai.</p>}
         </div>
@@ -498,7 +613,8 @@ function EmployeeRequestDetail({ request, onBack, onOpenFilter }: {
         <DetailValue label="Alasan Izin" value={request.reason} />
         <DetailValue label="Validator Izin" value={request.validator} />
         <DetailValue label="Waktu Validasi" value={request.validatedAt} />
-        <DetailValue label="Keterangan" value={request.note || request.status} />
+        <DetailValue label="Status" value={request.status} />
+        <DetailValue label="Keterangan" value={request.note} />
       </div>
     </section>
   );
@@ -584,9 +700,8 @@ function EmployeeDrawer({ form, error, onChange, onClose, onSubmit }: {
 }
 
 function sendWhatsApp(request: { reason: string; fullName: string }) {
-  if (window.confirm(`Kirim WA untuk permohonan "${request.reason || request.fullName}"?`)) {
-    window.alert("Pengiriman WhatsApp belum terhubung. Tidak ada pesan yang dikirim.");
-  }
+  const applicant = request.fullName.trim();
+  window.alert(`${applicant ? `Nomor WhatsApp untuk ${applicant}` : "Nomor WhatsApp pemohon"} tidak tersedia pada data permohonan. WhatsApp tidak dibuka.`);
 }
 
 function DetailValue({ label, value }: { label: string; value: string }) {
@@ -595,7 +710,7 @@ function DetailValue({ label, value }: { label: string; value: string }) {
 
 const inputStyle = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100";
 const fieldLabel = "block text-xs font-medium text-slate-600";
-const addButton = "rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600";
+const addButton = "rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50";
 const actionButton = "rounded-md bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50";
 const iconButton = "rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50";
 const cancelButton = "rounded-md border border-red-400 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50";

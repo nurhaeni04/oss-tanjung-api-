@@ -1,3 +1,7 @@
+import { preferIpv4DnsOrder } from "@/lib/supabase/prefer-ipv4";
+
+preferIpv4DnsOrder();
+
 const responseHeaders = {
   "Cache-Control": "no-store",
 };

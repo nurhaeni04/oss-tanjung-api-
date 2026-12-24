@@ -1,5 +1,22 @@
 import { notFound } from "next/navigation";
+import type { ComponentType } from "react";
 import DashboardShell from "@/components/layout/DashboardShell";
+import BarangPosDepanPage from "@/components/pages/BarangPosDepanPage";
+import BukuTamuPage from "@/components/pages/BukuTamuPage";
+import CeklistKendaraanPage from "@/components/pages/CeklistKendaraanPage";
+import CekValiditasPasBandaraPage from "@/components/pages/CekValiditasPasBandaraPage";
+import CctvPage from "@/components/pages/CctvPage";
+import ELearningPage from "@/components/pages/ELearningPage";
+import LogDKTPage from "@/components/pages/LogDKTPage";
+import LogKegiatanPage from "@/components/pages/LogKegiatanPage";
+import LaporanDinasPage from "@/components/pages/LaporanDinasPage";
+import LaporanKejadianPage from "@/components/pages/LaporanKejadianPage";
+import LaporanTemuanPage from "@/components/pages/LaporanTemuanPage";
+import PengendalianHewanLiarPage from "@/components/pages/PengendalianHewanLiarPage";
+import PerizinanPasVisitorPage from "@/components/pages/PerizinanPasVisitorPage";
+import PeminjamanKunciPage from "@/components/pages/PeminjamanKunciPage";
+import PenyisiranPage from "@/components/pages/PenyisiranPage";
+import SCPPage from "@/components/pages/SCPPage";
 import MenuMainPage from "@/components/pages/MenuMainPage";
 import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
 import { NearbyDestinationDetail } from "@/components/pages/NearbyDestinationPage";
@@ -8,6 +25,25 @@ import PpidLayananInformasiPage from "@/components/pages/PpidLayananInformasiPag
 import PlaceholderPage from "@/components/pages/PlaceholderPage";
 import { navigationEntries } from "@/components/layout/navigation";
 import { requireInternalAccess } from "@/lib/supabase/require-internal-access";
+
+const avsecPages: Record<string, ComponentType> = {
+  "Log Kegiatan": LogKegiatanPage,
+  "E-Learning": ELearningPage,
+  "Ceklist Kendaraan": CeklistKendaraanPage,
+  Penyisiran: PenyisiranPage,
+  CCTV: CctvPage,
+  "Pengendalian Hewan Liar": PengendalianHewanLiarPage,
+  "Log DKT": LogDKTPage,
+  SCP: SCPPage,
+  "Barang Pos Depan": BarangPosDepanPage,
+  "Buku Tamu": BukuTamuPage,
+  "Peminjaman Kunci": PeminjamanKunciPage,
+  "Laporan Kejadian": LaporanKejadianPage,
+  "Laporan Temuan": LaporanTemuanPage,
+  "Laporan Dinas": LaporanDinasPage,
+  "Cek Validitas PAS Bandara": CekValiditasPasBandaraPage,
+  "Perizinan PAS Visitor": PerizinanPasVisitorPage,
+};
 
 export function generateStaticParams() {
   const nearbySlugs = [
@@ -71,6 +107,15 @@ export default async function RoutedPlaceholder({
 
   if (!entry) {
     notFound();
+  }
+
+  const AvsecPage = entry.section === "AVSEC" ? avsecPages[entry.label] : undefined;
+  if (AvsecPage) {
+    return (
+      <DashboardShell>
+        <AvsecPage />
+      </DashboardShell>
+    );
   }
 
   const menuLabels = new Set([

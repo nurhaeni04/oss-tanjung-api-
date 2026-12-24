@@ -57,11 +57,18 @@ export default function LogDKTPage() {
 
     setSavedForm({ ...form });
     setFormError(null);
+    setIsFormOpen(false);
   }
 
   function closeForm() {
     setIsFormOpen(false);
     setFormError(null);
+  }
+
+  function openForm() {
+    setForm({ ...emptyForm });
+    setFormError(null);
+    setIsFormOpen(true);
   }
 
   return (
@@ -72,8 +79,26 @@ export default function LogDKTPage() {
           <span aria-hidden="true" className="mx-2">›</span>
           <span className="font-medium text-slate-700">Log DKT</span>
         </div>
-        <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-slate-500">
-          {savedForm ? "Data Log DKT tersimpan sementara pada state lokal." : "Form Log DKT tersedia melalui panel formulir."}
+        <div className="flex flex-1 items-center justify-center px-6 py-8 text-sm text-slate-500">
+          {savedForm ? (
+            <article className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <h1 className="text-base font-semibold text-slate-800">Data Log DKT</h1>
+              <DetailField label="Tanggal" value={savedForm.date} />
+              <DetailField label="Nama" value={savedForm.name} />
+              <DetailField label="Nama Unit" value={savedForm.unit} />
+              <DetailField label="Tujuan" value={savedForm.purpose} />
+              <DetailField label="Jam Masuk" value={savedForm.checkIn} />
+              <DetailField label="Jam Keluar" value={savedForm.checkOut} />
+              <DetailField label="Keterangan" value={savedForm.note} />
+              <button type="button" onClick={openForm} className="mt-5 rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600">
+                Tambah Data
+              </button>
+            </article>
+          ) : (
+            <button type="button" onClick={openForm} className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600">
+              Tambah Log DKT
+            </button>
+          )}
         </div>
       </div>
 
@@ -210,4 +235,8 @@ const fieldClassName = "mt-2 block w-full rounded-md border border-slate-300 bg-
 
 function CameraIcon() {
   return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5 10.2 4h3.6L15 5.5h2.5A2.5 2.5 0 0 1 20 8v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5V8a2.5 2.5 0 0 1 2.5-2.5H9Zm3 3A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z" /></svg>;
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
+  return <p className="mt-4"><span className="block text-xs text-slate-500">{label}</span><span className="mt-1 block text-sm text-slate-800">{value || "—"}</span></p>;
 }

@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./lib/supabase/database.types";
+import { preferIpv4DnsOrder } from "./lib/supabase/prefer-ipv4";
+
+preferIpv4DnsOrder();
 
 function logClaimsVerificationFailure(error: unknown) {
   const errorName =

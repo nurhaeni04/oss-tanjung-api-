@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type ActionStatus = "Sudah Diambil Tindakan" | "Belum Diambil Tindakan";
 
@@ -75,6 +80,7 @@ const statuses: ActionStatus[] = ["Sudah Diambil Tindakan", "Belum Diambil Tinda
 
 export default function LaporanKejadianPage() {
   const [items, setItems] = useState<IncidentItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<IncidentForm>(emptyForm);
@@ -108,7 +114,7 @@ export default function LaporanKejadianPage() {
       !form.status
     ) {
       setFormError(
-        "Lengkapi Tanggal, Hari, Waktu, Nama Pelapor, Uraian, Dokumentasi pertama, dan Keterangan. Opsi Nama Pelapor belum tersedia pada referensi.",
+        "Lengkapi Tanggal, Hari, Waktu, Nama Pelapor, Uraian, Dokumentasi pertama, dan Keterangan.",
       );
       return;
     }
@@ -132,6 +138,7 @@ export default function LaporanKejadianPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus laporan kejadian yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => (current === id ? remaining[0]?.id ?? null : current));
@@ -175,7 +182,7 @@ export default function LaporanKejadianPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={disabledIconButton}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={disabledIconButton}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={smallIconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={disabledIconButton}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className={addButton}>+ Add</button>
           </div>
@@ -200,7 +207,10 @@ export default function LaporanKejadianPage() {
                           key={item.id}
                           item={item}
                           isSelected={item.id === selectedId}
+                          selectionMode={selection.selectionMode}
+                          checked={selection.selectedIds.has(item.id)}
                           onSelect={() => setSelectedId(item.id)}
+                          onToggle={() => selection.toggleSelected(item.id)}
                           onEdit={() => { setSelectedId(item.id); openEditForm(item); }}
                           onDelete={() => deleteItem(item.id)}
                         />
@@ -250,18 +260,25 @@ export default function LaporanKejadianPage() {
 function IncidentRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: IncidentItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`group flex gap-3 px-4 py-3 ${isSelected ? "bg-rose-50" : "hover:bg-slate-50"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <div className="h-14 w-16 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-100">
           {item.documentation ? <img src={item.documentation} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-xs text-slate-400">No img</span>}
@@ -364,7 +381,12 @@ function IncidentDrawer({
             <label className={fieldLabel}>Tanggal*<input type="date" value={form.date} onChange={(event) => onChange("date", event.target.value)} className={inputStyle} /></label>
             <div><p className={fieldTitle}>Hari*</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{days.map((day) => <button key={day} type="button" onClick={() => onChange("day", day)} className={segmentedButton(form.day === day)}>{day}</button>)}</div></div>
             <label className={fieldLabel}>Waktu*<input type="time" value={form.time} onChange={(event) => onChange("time", event.target.value)} className={inputStyle} /></label>
-            <label className={fieldLabel}>Nama Pelapor*<select value={form.reporter} disabled onChange={(event) => onChange("reporter", event.target.value)} className={`${inputStyle} cursor-not-allowed text-slate-400`}><option value="">Opsi belum tersedia</option></select><span className="mt-1 block text-xs font-normal text-slate-400">Daftar opsi tidak terlihat pada referensi.</span></label>
+            <label className={fieldLabel}>Nama Pelapor*
+              <select value={form.reporter} onChange={(event) => onChange("reporter", event.target.value)} className={inputStyle}>
+                <option value="">Pilih nama pelapor</option>
+                {Array.from(new Set(demoItems.map((item) => item.reporter))).map((reporter) => <option key={reporter} value={reporter}>{reporter}</option>)}
+              </select>
+            </label>
             <label className={fieldLabel}>Tempat Kejadian<input type="text" value={form.place} onChange={(event) => onChange("place", event.target.value)} className={inputStyle} /></label>
             <label className={fieldLabel}>Uraian*<input type="text" value={form.description} onChange={(event) => onChange("description", event.target.value)} className={inputStyle} /></label>
             <label className={fieldLabel}>Akibat Yang Timbul<input type="text" value={form.consequence} onChange={(event) => onChange("consequence", event.target.value)} className={inputStyle} /></label>

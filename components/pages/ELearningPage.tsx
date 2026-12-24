@@ -80,6 +80,7 @@ export default function ELearningPage() {
 
   function deleteSelectedItem() {
     if (!selectedItem) return;
+    if (!window.confirm(`Hapus materi "${selectedItem.title || "E-Learning"}"?`)) return;
     setItems((current) => current.filter((item) => item.id !== selectedItem.id));
     setSelectedId(null);
   }

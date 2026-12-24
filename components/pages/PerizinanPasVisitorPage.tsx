@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type VisitorItem = {
   id: number;
@@ -59,10 +64,12 @@ const emptyForm: VisitorForm = {
 
 export default function PerizinanPasVisitorPage() {
   const [items, setItems] = useState<VisitorItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<VisitorForm>(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const selectedItem = items.find((item) => item.id === selectedId) ?? null;
   const selectedIndex = selectedId === null ? -1 : items.findIndex((item) => item.id === selectedId);
@@ -70,6 +77,7 @@ export default function PerizinanPasVisitorPage() {
   function openAddForm() {
     setForm({ ...emptyForm });
     setFormError(null);
+    setActionMessage(null);
     setFormMode("add");
   }
 
@@ -77,6 +85,7 @@ export default function PerizinanPasVisitorPage() {
     if (!item) return;
     setForm(toForm(item));
     setFormError(null);
+    setActionMessage(null);
     setFormMode("edit");
   }
 
@@ -98,9 +107,27 @@ export default function PerizinanPasVisitorPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus permohonan PAS Visitor yang dipilih?")) return;
+    setActionMessage(null);
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => current === id ? remaining[0]?.id ?? null : current);
+  }
+
+  function rejectItem(id: number) {
+    if (!window.confirm("Tolak berkas permohonan PAS Visitor ini?")) return;
+    setItems((current) => current.map((item) => item.id === id ? { ...item, status: "Berkas Ditolak" } : item));
+    setActionMessage("Berkas ditandai ditolak.");
+  }
+
+  function markReturned(id: number) {
+    if (!window.confirm("Tandai permohonan PAS Visitor ini sebagai KEMBALI?")) return;
+    setItems((current) => current.map((item) => item.id === id ? { ...item, status: "KEMBALI" } : item));
+    setActionMessage("Status permohonan diperbarui menjadi KEMBALI.");
+  }
+
+  function sendWhatsApp() {
+    setActionMessage("Nomor WhatsApp pemohon tidak tersedia pada data ini. Pesan belum dibuka atau dikirim.");
   }
 
   function updateField<K extends keyof VisitorForm>(field: K, value: VisitorForm[K]) {
@@ -140,7 +167,7 @@ export default function PerizinanPasVisitorPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={disabledIconButton}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={disabledIconButton}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={smallIconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={disabledIconButton}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className={addButton}>+ Add</button>
           </div>
@@ -157,7 +184,10 @@ export default function PerizinanPasVisitorPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
-                    onSelect={() => setSelectedId(item.id)}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
+                    onSelect={() => { setSelectedId(item.id); setActionMessage(null); }}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => { setSelectedId(item.id); openEditForm(item); }}
                     onDelete={() => deleteItem(item.id)}
                   />
@@ -170,11 +200,15 @@ export default function PerizinanPasVisitorPage() {
             {selectedItem ? (
               <VisitorDetail
                 item={selectedItem}
+                actionMessage={actionMessage}
                 onEdit={() => openEditForm()}
                 onDelete={() => deleteItem(selectedItem.id)}
+                onReject={() => rejectItem(selectedItem.id)}
+                onSendWhatsApp={sendWhatsApp}
+                onReturn={() => markReturned(selectedItem.id)}
                 onClose={() => setSelectedId(null)}
-                onPrevious={selectPrevious}
-                onNext={selectNext}
+                onPrevious={() => { selectPrevious(); setActionMessage(null); }}
+                onNext={() => { selectNext(); setActionMessage(null); }}
                 hasPrevious={selectedIndex > 0}
                 hasNext={selectedIndex >= 0 && selectedIndex < items.length - 1}
               />
@@ -190,9 +224,10 @@ export default function PerizinanPasVisitorPage() {
   );
 }
 
-function VisitorRow({ item, isSelected, onSelect, onEdit, onDelete }: { item: VisitorItem; isSelected: boolean; onSelect: () => void; onEdit: () => void; onDelete: () => void }) {
+function VisitorRow({ item, isSelected, selectionMode, checked, onSelect, onToggle, onEdit, onDelete }: { item: VisitorItem; isSelected: boolean; selectionMode: boolean; checked: boolean; onSelect: () => void; onToggle: () => void; onEdit: () => void; onDelete: () => void }) {
   return (
     <div className={`group flex gap-2 px-3 py-2 ${isSelected ? "bg-rose-100" : "hover:bg-slate-50"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-2 text-left">
         <div className="h-14 w-14 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-100"><img src={item.ktp ?? ktpPlaceholder} alt="" className="h-full w-full object-cover" /></div>
         <span className="min-w-0">
@@ -212,7 +247,7 @@ function VisitorRow({ item, isSelected, onSelect, onEdit, onDelete }: { item: Vi
   );
 }
 
-function VisitorDetail({ item, onEdit, onDelete, onClose, onPrevious, onNext, hasPrevious, hasNext }: { item: VisitorItem; onEdit: () => void; onDelete: () => void; onClose: () => void; onPrevious: () => void; onNext: () => void; hasPrevious: boolean; hasNext: boolean }) {
+function VisitorDetail({ item, actionMessage, onEdit, onDelete, onReject, onSendWhatsApp, onReturn, onClose, onPrevious, onNext, hasPrevious, hasNext }: { item: VisitorItem; actionMessage: string | null; onEdit: () => void; onDelete: () => void; onReject: () => void; onSendWhatsApp: () => void; onReturn: () => void; onClose: () => void; onPrevious: () => void; onNext: () => void; hasPrevious: boolean; hasNext: boolean }) {
   return (
     <div>
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 sm:px-8">
@@ -227,10 +262,11 @@ function VisitorDetail({ item, onEdit, onDelete, onClose, onPrevious, onNext, ha
         </div>
       </div>
       <div className="flex gap-8 border-b border-slate-200 px-5 py-5 sm:px-8">
-        <ActionButton label="TOLAK BERKAS"><RejectIcon /></ActionButton>
-        <ActionButton label="SEND TO WHATSAPP"><PaperPlaneIcon /></ActionButton>
-        <ActionButton label="KEMBALI"><DoorIcon /></ActionButton>
+        <ActionButton label="TOLAK BERKAS" onClick={onReject}><RejectIcon /></ActionButton>
+        <ActionButton label="SEND TO WHATSAPP" onClick={onSendWhatsApp}><PaperPlaneIcon /></ActionButton>
+        <ActionButton label="KEMBALI" onClick={onReturn}><DoorIcon /></ActionButton>
       </div>
+      {actionMessage && <p role="status" className="mx-5 mt-4 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 sm:mx-8">{actionMessage}</p>}
       <div className="space-y-5 px-5 py-6 sm:px-8">
         <DetailField label="Id" value={item.recordId} />
         <DetailField label="Tanggal" value={item.date} />
@@ -239,15 +275,15 @@ function VisitorDetail({ item, onEdit, onDelete, onClose, onPrevious, onNext, ha
         <DetailField label="NIK" value={item.nik} />
         <DetailField label="Petugas Pendamping" value={item.companion} action />
         <div><p className="text-xs font-semibold text-slate-500">KTP</p><img src={item.ktp ?? ktpPlaceholder} alt="KTP placeholder" className="mt-2 max-h-40 w-48 rounded border border-slate-200 object-cover" /></div>
-        <div><p className="text-xs font-semibold text-slate-500">Keterangan</p><p className="mt-1 flex items-center gap-2 text-sm font-medium text-green-600"><span className="h-3 w-3 rounded-full bg-green-500" />{item.status}</p></div>
+        <div><p className="text-xs font-semibold text-slate-500">Keterangan</p><p className={`mt-1 flex items-center gap-2 text-sm font-medium ${item.status === "Berkas Ditolak" ? "text-red-600" : "text-green-600"}`}><span className={`h-3 w-3 rounded-full ${item.status === "Berkas Ditolak" ? "bg-red-500" : "bg-green-500"}`} />{item.status}</p></div>
         <DetailField label="Nama yang Menyetujui" value={item.approvedBy} />
       </div>
     </div>
   );
 }
 
-function ActionButton({ label, children }: { label: string; children: React.ReactNode }) {
-  return <button type="button" className="flex flex-col items-center gap-1 text-[10px] font-medium text-slate-700">{<span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-white">{children}</span>}{label}</button>;
+function ActionButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} className="flex flex-col items-center gap-1 text-[10px] font-medium text-slate-700">{<span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-white">{children}</span>}{label}</button>;
 }
 
 function DetailField({ label, value, action = false }: { label: string; value: string; action?: boolean }) {

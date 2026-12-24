@@ -19,14 +19,14 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "kepulauan-togean",
     description: "Lokasi secara geografis kepulauan Togean terletak di teluk Tomini, terbentang sepanjang kurang lebih 90 kilometer dari secara administratif termasuk kabupaten Tojo Una-Una.",
     fullDescription: "Lokasi secara geografis kepulauan Togean terletak di teluk Tomini, terbentang sepanjang kurang lebih 90 kilometer dari secara administratif termasuk kabupaten Tojo Una-Una, Sulawesi Tengah.\n\nKepulauan Togean memiliki keindahan bawah laut yang sangat menggugah. Kepulauan Togean merupakan bagian dari ekosistem terumbu karang penting dari segitiga tumbu karang (coral triangle) yang merupakan area-area yang memiliki keragaman karang tertinggi didunia.",
-    image: "/nearby-destination/kepulauan-togean.jpg",
+    image: "/nearby-destination/kepulauan%20togean.jpg",
   },
   {
     name: "Pulau Papan",
     slug: "pulau-papan",
     description: "Bagi anda yang ingin mengunjungi pulau yang memiliki air laut yang jernih dan berwarna biru terang.",
     fullDescription: "Bagi anda yang ingin mengunjungi pulau yang memiliki air laut yang jernih dan berwarna biru terang, maka Pulau Papan adalah salah satu destinasi yang tepat. Bagi anda yang mungkin memiliki pemandangan laut yang tidak pernah mendugakan. Sehingga ketika anda mengunjungi satu ini, anda pun juga akan bisa untuk melihat indahnya terumbu karang yang berada di bawah laut tersebut.\n\nUniknya lagi, anda pun juga akan bisa menemukan jembatan kayu yang memiliki panjang sekitar 1.800 m. Jembatan ini pun dibangun untuk menghubungkan kedua pulau yang berdekatan.\n\nSehingga anda bisa memanfaatkan jembatan kayu yang memanjang di atas laut tersebut. Sehingga anda bisa mengambil spot foto di jembatan kayu yang berada di bawah laut tersebut.",
-    image: "/nearby-destination/pulau-papan.jpg",
+    image: "/nearby-destination/pulau%20papan.jpg",
     youtubeId: "6Nl5J3p2bI0",
   },
   {
@@ -34,7 +34,7 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "pulau-kadidiri",
     description: "Di kalangan wisatawan, Pulau Kadidiri sering disebut sebagai pulau perawan dengan keindahan yang tersembunyi.",
     fullDescription: "Di kalangan wisatawan, Pulau Kadidiri sering disebut sebagai pulau perawan dengan keindahan yang tersembunyi. Pulau ini justru lebih banyak dikunjungi oleh wisatawan mancanegara dibandingkan wisatawan domestik. Bahkan sampai ada wisatawan asing yang menetap di pulau ini hingga berbulan-bulan lama.\n\nSaat ini memiliki beberapa dive master.",
-    image: "/nearby-destination/pulau-kadidiri.jpg",
+    image: "/nearby-destination/pulau%20kediri.jpg",
     youtubeId: "17ChhMw8aPQ",
   },
   {
@@ -42,7 +42,7 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "danau-ubur-ubur-mariona-lake-stingless-jellyfish",
     description: "Mariona Lake atau Danau Ubur-Ubur terletak di Kecamatan Togean.",
     fullDescription: "Mariona Lake atau Danau Ubur-Ubur terletak di Kecamatan Togean. Danau ini telah ditetapkan sebagai salah satu destinasi Kepulauan Togean dan luasnya sekitar 6,07 hektare.\n\nJenis ubur-ubur yang ada dan berkembang biak ada 2 jenis dan tanpa sengatan serta hidup berdampingan dengan 2 ekor ikan Barakuda yang ukurannya masing-masing 1 meter.",
-    image: "/nearby-destination/danau-ubur-ubur-mariona-lake.jpg",
+    image: "/nearby-destination/Danau%20Ubur-Ubur%20Mariona%20Lake%20%28Stingless%20Jellyfish%29.jpg",
     youtubeId: "GNpFt1hig80",
   },
   {
@@ -50,7 +50,7 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "pulau-buka-buka",
     description: "Objek wisata ini memiliki pasir putih yang indah dan bersih dan berada di wilayah Kecamatan Ampana Tete.",
     fullDescription: "Objek wisata ini memiliki pasir putih yang indah dan bersih dan berada di wilayah Kecamatan Ampana Tete. Wisatawan yang berkunjung ke Pulau Buka-Buka ini dapat menginap di Reconnect Resort yang ada di Pulau Buka-Buka.\n\nAlat transportasi yang digunakan untuk menjangkau wisata ini adalah motor boat dengan waktu tempuh 45 menit dari Desa Tete B dan sekitar satu jam dari pelabuhan Ampana.",
-    image: "/nearby-destination/pulau-buka-buka.jpg",
+    image: "/nearby-destination/pulau%20buka-buka.jpg",
     youtubeId: "Gb6nTL4MqzU",
   },
   {
@@ -58,7 +58,7 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "permandian-alam-malotong",
     description: "Permandian Alam Malotong memiliki mata air yang jernih sebagai potensi daya tarik alam.",
     fullDescription: "Permandian Alam Malotong memiliki mata air yang jernih sebagai potensi daya tarik alam, yang menjadi destinasi wisata favorit/unggulan masyarakat Tojo Una Una. Destinasi permandian Alam Malotong ramai dikunjungi wisatawan baik Wisatawan lokal maupun mancanegara, karena mudah dijangkau dan letaknya yang sangat strategis berada di dekat pintu gerbang masuk kabupaten tojo una unatepatnya berada di Kelurahan Malotong Kecamatan Ampana Kota, dengan jarak tempuh ± 6 km dari ibukota kabupaten.\n\nAkses ke lokasi destinasi menggunakan transportasi darat angkutan umum, kendaraan pribadi roda empat maupun roda dua.",
-    image: "/nearby-destination/permandian-alam-malotong.jpg",
+    image: "/nearby-destination/permandian%20alam%20malotong.jpg",
   },
   {
     name: "Tebing Purba",
@@ -79,21 +79,21 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "pantai-taman-impian-matako-indah-timi",
     description: "Pantai Taman Impian Matako Indah memiliki daya tarik pantai pasir putih.",
     fullDescription: "Pantai Taman Impian Matako Indah (TIMI) terkenal dengan daya tariknya pantai pasir putih, serta aktivitas empang ikan Air tawar. Aktivitas yang bisa dilakukan oleh pengunjung ke pantai ini antara lain: yatch, swafoto, camping ground, snorkeling, rekreasi pantai dan lainnya.\n\nDestinasi ini terletak di Desa Matako Kecamatan Tojo Barat. Akses menuju destinasi dari ibu kota Kabupaten melalui waktu tempuh kurang lebih 3 jam, menggunakan transportasi darat.\n\nTarif masuk destinasi Rp5.000. Parkir motor Rp5.000 dan parkir mobil Rp20.000. Destinasi ini dikelola oleh Swasta.",
-    image: "/nearby-destination/pantai-taman-impian-matako-indah-timi.jpg",
+    image: "/nearby-destination/pantai%20taman%20impian.jpg",
   },
   {
     name: "Air Terjun Kalemba",
     slug: "air-terjun-kalemba",
     description: "Destinasi Air Terjun Kalemba terletak di Desa Kalemba Kecamatan Tojo Barat.",
     fullDescription: "Destinasi ini berada di Desa Kalemba Kecamatan Tojo Barat dan memiliki daya tarik air terjun dan bebatuan besar di sekitar lokasi. Perjalanan dari ibukota Kabupaten ± 2 jam dengan transportasi darat.\n\nPengunjung dapat menikmati keindahan Air Terjun sambil berswafoto, camping ground, tracking dan mandi-mandi.\n\nFasilitas tambahan yang ada di desa Kalemba yaitu rumah makan, Puskesmas dan jadwal telpon seluler 4G untuk jarak akomodasi dari jarak ±1 km.",
-    image: "/nearby-destination/air-terjun-kalemba.jpg",
+    image: "/nearby-destination/air%20terjun%20kalemba.jpg",
   },
   {
     name: "Air Terjun Toerama Toliba",
     slug: "air-terjun-toerama-toliba",
     description: "Desa Toliba Kecamatan Tojo Barat memiliki daya tarik wisata Air Terjun dan Goa.",
     fullDescription: "Desa Toliba Kecamatan Tojo Barat memiliki daya tarik wisata Air Terjun dan Goa yang diberi nama Wera Toe Ramayang artinya Air Terjun Kasih Sayang atau menghargai. Destinasi ini ramai dikunjungi wisatawan.\n\nLokasi mudah dijangkau dan dekat dengan jalan raya. Pengunjung dapat melewati perkebunan durian dan langsat sebelum sampai ke Air Terjun.\n\nLokasi Air Terjun mudah dijangkau karena ada gerbang wisata dan dekat dengan jalan raya. Pengunjung akan melewati perkebunan durian dan langsat sebelum sampai ke Air Terjun. Destinasi ini dikelola oleh Desa. Tarif masuk Rp5.000.",
-    image: "/nearby-destination/air-terjun-toerama-toliba.jpg",
+    image: "/nearby-destination/air%20terjun%20toerama.jpg",
   },
   {
     name: "Vulcano Gunung Colo",
@@ -107,7 +107,7 @@ export const nearbyDestinations: NearbyDestination[] = [
     slug: "bangkai-pesawat-pembom-b24-bomber",
     description: "Bangkai pesawat B24-Liberator Woody Woodpecker terletak di Teluk Desa Lebiti Kecamatan Togean.",
     fullDescription: "Bangkai pesawat B24-L Liberator Woody Woodpecker terletak di Teluk Desa Lebiti Kecamatan Togean. Pesawat ini adalah pesawat milik sekutu yang jatuh pada tanggal 3 Mei 1945 akibat kerusakan mesin.\n\nPesawat tersebut saat itu tidak bisa melakukan kepadaran di Morotai. Keadaan pesawat boleh dilihat utuh hanya bagian moncong pesawat, propeler dan kokpit. Kondisi pesawat sudah membahayakan bagi para penjelajah ikan dan penyelamat diri. Saat ini bangkai pesawat berada di Kepulauan Togean.",
-    image: "/nearby-destination/bangkai-pesawat-pembom-b24-bomber.jpg",
+    image: "/nearby-destination/bangkai%20pesawat.jpg",
   },
 ];
 
@@ -178,19 +178,11 @@ function DestinationCard({ destination }: { destination: NearbyDestination }) {
   return (
     <article className="flex min-h-[330px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
       <div className="relative aspect-[16/9] w-full bg-slate-100">
-        {destination.image ? (
-          <Image
-            src={destination.image}
-            alt={destination.name}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1536px) 33vw, 250px"
-            className="object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center px-3 text-center text-xs text-slate-400">
-            Foto {destination.name} belum tersedia
-          </div>
-        )}
+        <DestinationPhoto
+          destination={destination}
+          sizes="(max-width: 768px) 100vw, (max-width: 1536px) 33vw, 250px"
+          placeholder={`Foto ${destination.name} belum tersedia`}
+        />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="text-base font-bold uppercase leading-5 text-slate-900">{destination.name}</h3>
@@ -227,7 +219,7 @@ export function NearbyDestinationDetail({ slug }: { slug: string }) {
             {destination.name}
           </h1>
           <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            {destination.youtubeId ? (
+            {destination.youtubeId && (
               <div className="aspect-video w-full overflow-hidden rounded-lg bg-slate-950">
                 <iframe
                   title={destination.name}
@@ -237,21 +229,14 @@ export function NearbyDestinationDetail({ slug }: { slug: string }) {
                   allowFullScreen
                 />
               </div>
-            ) : destination.image ? (
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-100">
-                <Image
-                  src={destination.image}
-                  alt={destination.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 1100px"
-                  className="object-cover"
-                />
-              </div>
-            ) : (
-              <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-slate-100 text-sm text-slate-500">
-                Foto destinasi belum tersedia
-              </div>
             )}
+            <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-lg bg-slate-100">
+              <DestinationPhoto
+                destination={destination}
+                sizes="(max-width: 768px) 100vw, 1100px"
+                placeholder={`Foto ${destination.name} belum tersedia`}
+              />
+            </div>
 
             <div className="mt-5 space-y-4 text-sm leading-7 text-slate-700 sm:text-base">
               {destination.fullDescription.split("\n\n").map((paragraph) => (
@@ -262,5 +247,36 @@ export function NearbyDestinationDetail({ slug }: { slug: string }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function DestinationPhoto({
+  destination,
+  sizes,
+  placeholder,
+}: {
+  destination: NearbyDestination;
+  sizes: string;
+  placeholder: string;
+}) {
+  const [hasLoadError, setHasLoadError] = useState(false);
+
+  if (!destination.image || hasLoadError) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center px-3 text-center text-xs text-slate-400">
+        {placeholder}
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={destination.image}
+      alt={destination.name}
+      fill
+      sizes={sizes}
+      className="object-contain"
+      onError={() => setHasLoadError(true)}
+    />
   );
 }

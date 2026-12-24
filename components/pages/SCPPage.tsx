@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type ScpItem = {
   id: number;
@@ -61,6 +66,7 @@ const emptyForm: ScpForm = {
 
 export default function SCPPage() {
   const [items, setItems] = useState<ScpItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[2]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<ScpForm>(emptyForm);
@@ -111,6 +117,7 @@ export default function SCPPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus data SCP yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => (current === id ? remaining[0]?.id ?? null : current));
@@ -153,7 +160,7 @@ export default function SCPPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600"><span aria-hidden="true">+</span> Add</button>
           </div>
@@ -170,7 +177,10 @@ export default function SCPPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
                     onSelect={() => setSelectedId(item.id)}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => {
                       setSelectedId(item.id);
                       setForm(toForm(item));
@@ -220,18 +230,25 @@ export default function SCPPage() {
 function ScpRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: ScpItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`flex gap-3 p-3 ${isSelected ? "bg-red-100" : "bg-white"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <img src={item.documentation1 ?? demoDocumentation} alt="" className="h-14 w-16 shrink-0 rounded object-cover" />
         <span className="min-w-0">

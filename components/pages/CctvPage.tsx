@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type CctvItem = {
   id: number;
@@ -83,6 +88,7 @@ const emptyForm: CctvForm = {
 
 export default function CctvPage() {
   const [items, setItems] = useState<CctvItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<CctvForm>(emptyForm);
@@ -125,6 +131,7 @@ export default function CctvPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus data CCTV yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => (current === id ? remaining[0]?.id ?? null : current));
@@ -171,9 +178,9 @@ export default function CctvPage() {
             <button type="button" aria-label="Filter" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
               <FilterIcon />
             </button>
-            <button type="button" aria-label="Checklist" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}>
               <CheckSquareIcon />
-            </button>
+            </SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
               <ExpandIcon />
             </button>
@@ -200,7 +207,10 @@ export default function CctvPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
                     onSelect={() => setSelectedId(item.id)}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => {
                       setSelectedId(item.id);
                       setForm(toForm(item));
@@ -252,18 +262,25 @@ export default function CctvPage() {
 function CctvRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: CctvItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`flex gap-3 p-3 ${isSelected ? "bg-red-100" : "bg-white"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <img src={item.documentation ?? demoDocumentation} alt="" className="h-14 w-16 shrink-0 rounded object-cover" />
         <span className="min-w-0">

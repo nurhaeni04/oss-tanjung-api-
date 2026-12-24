@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import SignaturePad from "@/components/pages/avsec/SignaturePad";
 
 type GuestBookForm = {
   date: string;
@@ -8,7 +9,7 @@ type GuestBookForm = {
   position: string;
   visitPurpose: string;
   documentation: string | null;
-  signature: null;
+  signature: string | null;
   note: string;
 };
 
@@ -47,6 +48,13 @@ export default function BukuTamuPage() {
 
     setSavedForm({ ...form });
     setFormError(null);
+    setIsFormOpen(false);
+  }
+
+  function openForm() {
+    setForm({ ...emptyForm });
+    setFormError(null);
+    setIsFormOpen(true);
   }
 
   function closeForm() {
@@ -63,7 +71,21 @@ export default function BukuTamuPage() {
           <span className="font-medium text-slate-700">Buku Tamu</span>
         </div>
         <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-slate-500">
-          {savedForm ? "Data Buku Tamu tersimpan sementara pada state lokal." : "Form Buku Tamu tersedia melalui panel formulir."}
+          {savedForm ? (
+            <article className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm">
+              <h1 className="text-base font-semibold text-slate-800">Data Buku Tamu</h1>
+              <DetailField label="Tanggal" value={savedForm.date} />
+              <DetailField label="Nama" value={savedForm.name} />
+              <DetailField label="Jabatan" value={savedForm.position} />
+              <DetailField label="Tujuan Kunjungan" value={savedForm.visitPurpose} />
+              <DetailField label="Keterangan" value={savedForm.note} />
+              {savedForm.documentation && <img src={savedForm.documentation} alt="Dokumentasi buku tamu" className="mt-4 max-h-48 w-full object-contain" />}
+              {savedForm.signature && <img src={savedForm.signature} alt="Tanda tangan tamu" className="mt-4 h-24 w-full border border-slate-200 object-contain" />}
+              <button type="button" onClick={openForm} className="mt-5 rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600">
+                Tambah Data
+              </button>
+            </article>
+          ) : "Form Buku Tamu tersedia melalui panel formulir."}
         </div>
       </div>
 
@@ -73,6 +95,7 @@ export default function BukuTamuPage() {
           formError={formError}
           onChange={updateField}
           onDocumentationChange={updateDocumentation}
+          onSignatureChange={(value) => updateField("signature", value)}
           onCancel={closeForm}
           onSubmit={saveForm}
         />
@@ -86,6 +109,7 @@ function GuestBookDrawer({
   formError,
   onChange,
   onDocumentationChange,
+  onSignatureChange,
   onCancel,
   onSubmit,
 }: {
@@ -93,6 +117,7 @@ function GuestBookDrawer({
   formError: string | null;
   onChange: <K extends keyof GuestBookForm>(field: K, value: GuestBookForm[K]) => void;
   onDocumentationChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onSignatureChange: (value: string | null) => void;
   onCancel: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -117,7 +142,7 @@ function GuestBookDrawer({
           <InputField label="Jabatan" value={form.position} onChange={(event) => onChange("position", event.target.value)} />
           <InputField label="Tujuan Kunjungan" required value={form.visitPurpose} onChange={(event) => onChange("visitPurpose", event.target.value)} />
           <UploadField onChange={onDocumentationChange} />
-          <SignatureField />
+          <SignaturePad label="Tanda Tangan" value={form.signature} onChange={onSignatureChange} />
           <InputField label="Keterangan" value={form.note} onChange={(event) => onChange("note", event.target.value)} />
         </form>
       </section>
@@ -133,16 +158,12 @@ function UploadField({ onChange }: { onChange: (event: ChangeEvent<HTMLInputElem
   return <label className="block text-sm text-slate-600">Dokumentasi<span className="mt-2 flex h-12 cursor-pointer items-center justify-center rounded-md border border-slate-300 text-slate-500 hover:bg-slate-50"><input type="file" accept="image/*" onChange={onChange} className="sr-only" /><CameraIcon /></span></label>;
 }
 
-function SignatureField() {
-  return <div><span className="text-sm text-slate-600">Tanda Tangan<span className="ml-1 text-red-500">*</span></span><div className="mt-2 flex h-52 flex-col items-center justify-center rounded-md border border-slate-300 text-sm text-slate-600"><LockIcon /><span className="mt-3">Tap to unlock</span></div></div>;
-}
-
 const fieldClassName = "mt-2 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100";
 
 function CameraIcon() {
   return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5 10.2 4h3.6L15 5.5h2.5A2.5 2.5 0 0 1 20 8v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5V8a2.5 2.5 0 0 1 2.5-2.5H9Zm3 3A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z" /></svg>;
 }
 
-function LockIcon() {
-  return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" /></svg>;
+function DetailField({ label, value }: { label: string; value: string }) {
+  return <p className="mt-4"><span className="block text-xs text-slate-500">{label}</span><span className="mt-1 block text-sm text-slate-800">{value || "—"}</span></p>;
 }

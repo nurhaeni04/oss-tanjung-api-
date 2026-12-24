@@ -46,6 +46,7 @@ const emptyForm: ReportForm = {
 const shifts = ["Pagi", "Sore", "Malam"];
 const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 const reportTypes = ["Laporan Dinas", "Laporan Patroli"];
+const officerOptions = Array.from(new Set(demoRows.map((row) => row.officer)));
 
 export default function LaporanDinasPage() {
   const [rows, setRows] = useState<ReportRow[]>(demoRows);
@@ -66,7 +67,7 @@ export default function LaporanDinasPage() {
   function saveReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.date || !form.officer || !form.shift || !form.day || !form.reportType || !form.documentation1) {
-      setFormError("Lengkapi Tanggal, Petugas Piket, Shift, Hari, Jenis Laporan, dan Dokumentasi 1. Opsi Petugas Piket belum dikonfigurasi.");
+      setFormError("Lengkapi Tanggal, Petugas Piket, Shift, Hari, Jenis Laporan, dan Dokumentasi 1.");
       return;
     }
 
@@ -140,7 +141,12 @@ function ReportDrawer({ form, formError, onChange, onDocumentationChange, onCanc
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 space-y-5 overflow-y-auto px-8 py-8">
             <label className={fieldLabel}>Tanggal*<input type="date" value={form.date} onChange={(event) => onChange("date", event.target.value)} className={inputStyle} /></label>
-            <label className={fieldLabel}>Petugas Piket*<select value={form.officer} disabled onChange={(event) => onChange("officer", event.target.value)} className={`${inputStyle} cursor-not-allowed text-slate-400`}><option value="">Opsi belum dikonfigurasi</option></select><span className="mt-1 block text-xs font-normal text-slate-400">Daftar opsi tidak tersedia pada referensi.</span></label>
+            <label className={fieldLabel}>Petugas Piket*
+              <select value={form.officer} onChange={(event) => onChange("officer", event.target.value)} className={inputStyle}>
+                <option value="">Pilih Petugas Piket</option>
+                {officerOptions.map((officer) => <option key={officer} value={officer}>{officer}</option>)}
+              </select>
+            </label>
             <SegmentedField label="Shift*" options={shifts} value={form.shift} onChange={(value) => onChange("shift", value)} />
             <SegmentedField label="Hari*" options={days} value={form.day} onChange={(value) => onChange("day", value)} />
             <SegmentedField label="Jenis Laporan*" options={reportTypes} value={form.reportType} onChange={(value) => onChange("reportType", value)} />

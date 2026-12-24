@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 const conditionOptions = ["B", "TB", "BK", "R"] as const;
 type ConditionValue = (typeof conditionOptions)[number];
@@ -153,6 +158,7 @@ const demoItems: ChecklistItem[] = [
 
 export default function CeklistKendaraanPage() {
   const [items, setItems] = useState<ChecklistItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<ChecklistForm>(emptyForm);
@@ -251,9 +257,9 @@ export default function CeklistKendaraanPage() {
             <button type="button" aria-label="Filter belum tersedia" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
               <FilterIcon />
             </button>
-            <button type="button" aria-label="Pilih data belum tersedia" disabled className={`${iconButton} cursor-not-allowed opacity-60`}>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}>
               <CheckSquareIcon />
-            </button>
+            </SelectionModeButton>
             <button
               type="button"
               onClick={openAddForm}
@@ -277,7 +283,10 @@ export default function CeklistKendaraanPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
                     onSelect={() => setSelectedId(item.id)}
+                    onToggle={() => selection.toggleSelected(item.id)}
                     onEdit={() => {
                       setSelectedId(item.id);
                       setForm(toForm(item));
@@ -330,22 +339,31 @@ export default function CeklistKendaraanPage() {
 function ChecklistRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   item: ChecklistItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`p-3 ${isSelected ? "bg-red-100" : "bg-white"}`}>
+      <div className="flex items-start gap-2">
+        {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="w-full text-left">
         <span className="block text-xs font-semibold text-slate-900">{item.timestamp}</span>
         <span className="mt-1 block text-xs text-slate-600">{formatDate(item.date)}</span>
       </button>
+      </div>
       <div className="mt-3 flex justify-end gap-3 text-slate-500">
         <button type="button" aria-label="Hapus checklist" onClick={onDelete} className="hover:text-red-500">
           <TrashIcon />
@@ -353,7 +371,7 @@ function ChecklistRow({
         <button type="button" aria-label="Edit checklist" onClick={onEdit} className="hover:text-blue-600">
           <EditIcon />
         </button>
-        <button type="button" aria-label="Aksi email belum tersedia" disabled className="cursor-not-allowed opacity-70">
+        <button type="button" aria-label="Kirim email" onClick={() => { if (item.email) window.location.href = `mailto:${item.email}`; else window.alert("Alamat email belum tersedia."); }} className="hover:text-blue-600">
           <MailIcon />
         </button>
         <button type="button" aria-label="Aksi referensi belum tersedia" disabled className="cursor-not-allowed opacity-70">

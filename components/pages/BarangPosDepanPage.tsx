@@ -1,6 +1,12 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
+import SignaturePad from "@/components/pages/avsec/SignaturePad";
+import {
+  RecordSelectionCheckbox,
+  SelectionModeButton,
+  useSelectionMode,
+} from "@/components/pages/avsec/SelectionControls";
 
 type BarangItem = {
   id: number;
@@ -11,7 +17,7 @@ type BarangItem = {
   received: number;
   unit: number;
   receiver: string;
-  signature: null;
+  signature: string | null;
   documentation: string | null;
   status: string;
 };
@@ -64,10 +70,12 @@ const emptyForm: BarangForm = {
 
 export default function BarangPosDepanPage() {
   const [items, setItems] = useState<BarangItem[]>(demoItems);
+  const selection = useSelectionMode<number>();
   const [selectedId, setSelectedId] = useState<number | null>(demoItems[0]?.id ?? null);
   const [formMode, setFormMode] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<BarangForm>(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const selectedItem = items.find((item) => item.id === selectedId) ?? null;
   const selectedIndex = selectedId === null ? -1 : items.findIndex((item) => item.id === selectedId);
@@ -75,6 +83,7 @@ export default function BarangPosDepanPage() {
   function openAddForm() {
     setForm({ ...emptyForm });
     setFormError(null);
+    setActionMessage(null);
     setFormMode("add");
   }
 
@@ -87,7 +96,14 @@ export default function BarangPosDepanPage() {
 
   function saveItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.date || !form.itemName || !form.ownerName || !form.receiver) {
+    if (
+      !form.date ||
+      !form.itemName ||
+      !form.ownerName ||
+      !form.receiver ||
+      !form.status ||
+      (formMode === "add" && !form.signature)
+    ) {
       setFormError("Lengkapi field yang memiliki tanda wajib dan tersedia pada form.");
       return;
     }
@@ -109,6 +125,7 @@ export default function BarangPosDepanPage() {
   }
 
   function deleteItem(id: number) {
+    if (!window.confirm("Hapus data Barang Pos Depan yang dipilih?")) return;
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     setSelectedId((current) => (current === id ? remaining[0]?.id ?? null : current));
@@ -124,6 +141,15 @@ export default function BarangPosDepanPage() {
     if (file) updateField("documentation", URL.createObjectURL(file));
   }
 
+  function updateSignature(value: string | null) {
+    updateField("signature", value);
+  }
+
+  function showWhatsAppUnavailable(itemId: number) {
+    setSelectedId(itemId);
+    setActionMessage("Nomor WhatsApp pemilik barang tidak tersedia. Pesan belum dibuka atau dikirim.");
+  }
+
   function updateCounter(field: "received" | "unit", delta: number) {
     updateField(field, Math.max(0, form[field] + delta));
   }
@@ -134,12 +160,16 @@ export default function BarangPosDepanPage() {
   }
 
   function selectPrevious() {
-    if (selectedIndex > 0) setSelectedId(items[selectedIndex - 1].id);
+    if (selectedIndex > 0) {
+      setSelectedId(items[selectedIndex - 1].id);
+      setActionMessage(null);
+    }
   }
 
   function selectNext() {
     if (selectedIndex >= 0 && selectedIndex < items.length - 1) {
       setSelectedId(items[selectedIndex + 1].id);
+      setActionMessage(null);
     }
   }
 
@@ -152,7 +182,7 @@ export default function BarangPosDepanPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Filter" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><FilterIcon /></button>
-            <button type="button" aria-label="Checklist" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><CheckSquareIcon /></button>
+            <SelectionModeButton active={selection.selectionMode} onClick={selection.toggleSelectionMode} className={iconButton}><CheckSquareIcon /></SelectionModeButton>
             <button type="button" aria-label="Expand" disabled className={`${iconButton} cursor-not-allowed opacity-60`}><ExpandIcon /></button>
             <button type="button" onClick={openAddForm} className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600"><span aria-hidden="true">+</span> Add</button>
           </div>
@@ -169,7 +199,11 @@ export default function BarangPosDepanPage() {
                     key={item.id}
                     item={item}
                     isSelected={item.id === selectedId}
-                    onSelect={() => setSelectedId(item.id)}
+                    selectionMode={selection.selectionMode}
+                    checked={selection.selectedIds.has(item.id)}
+                    onSelect={() => { setSelectedId(item.id); setActionMessage(null); }}
+                    onToggle={() => selection.toggleSelected(item.id)}
+                    onWhatsApp={() => showWhatsAppUnavailable(item.id)}
                     onEdit={() => {
                       setSelectedId(item.id);
                       setForm(toForm(item));
@@ -187,6 +221,8 @@ export default function BarangPosDepanPage() {
             {selectedItem ? (
               <BarangDetail
                 item={selectedItem}
+                actionMessage={actionMessage}
+                onWhatsApp={() => showWhatsAppUnavailable(selectedItem.id)}
                 onEdit={openEditForm}
                 onDelete={() => deleteItem(selectedItem.id)}
                 onClose={() => setSelectedId(null)}
@@ -209,6 +245,7 @@ export default function BarangPosDepanPage() {
           onChange={updateField}
           onCounterChange={updateCounter}
           onDocumentationChange={updateDocumentation}
+          onSignatureChange={updateSignature}
           onCancel={closeForm}
           onSubmit={saveItem}
         />
@@ -220,18 +257,27 @@ export default function BarangPosDepanPage() {
 function BarangRow({
   item,
   isSelected,
+  selectionMode,
+  checked,
   onSelect,
+  onToggle,
+  onWhatsApp,
   onEdit,
   onDelete,
 }: {
   item: BarangItem;
   isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
   onSelect: () => void;
+  onToggle: () => void;
+  onWhatsApp: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className={`flex gap-3 p-3 ${isSelected ? "bg-red-100" : "bg-white"}`}>
+      {selectionMode && <RecordSelectionCheckbox id={item.id} checked={checked} onChange={onToggle} />}
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 gap-3 text-left">
         <img src={item.documentation ?? demoDocumentation} alt="" className="h-14 w-16 shrink-0 rounded object-cover" />
         <span className="min-w-0">
@@ -244,7 +290,7 @@ function BarangRow({
         <button type="button" aria-label="Edit barang" onClick={onEdit} className="hover:text-blue-600"><EditIcon /></button>
         <button type="button" aria-label="Email belum tersedia" disabled className="cursor-not-allowed opacity-70"><MailIcon /></button>
         <button type="button" aria-label="Aksi lingkaran belum tersedia" disabled className="cursor-not-allowed opacity-70"><CircleArrowIcon /></button>
-        <button type="button" aria-label="WhatsApp belum tersedia" disabled className="cursor-not-allowed opacity-70"><PaperPlaneIcon /></button>
+        <button type="button" aria-label="Teruskan ke WhatsApp" onClick={onWhatsApp} className="hover:text-red-600"><PaperPlaneIcon /></button>
       </div>
     </div>
   );
@@ -252,6 +298,8 @@ function BarangRow({
 
 function BarangDetail({
   item,
+  actionMessage,
+  onWhatsApp,
   onEdit,
   onDelete,
   onClose,
@@ -261,6 +309,8 @@ function BarangDetail({
   hasNext,
 }: {
   item: BarangItem;
+  actionMessage: string | null;
+  onWhatsApp: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onClose: () => void;
@@ -285,10 +335,11 @@ function BarangDetail({
 
       <div className="space-y-5 p-5 sm:p-8">
         {item.documentation ? <img src={item.documentation} alt="Dokumentasi barang" className="max-h-80 w-full object-contain" /> : <p className="text-sm text-slate-500">—</p>}
-        <button type="button" disabled aria-label="Teruskan ke Whatsapp belum tersedia" className="flex flex-col items-center gap-1 text-xs text-red-500 opacity-80">
+        <button type="button" onClick={onWhatsApp} aria-label="Teruskan ke WhatsApp" className="flex flex-col items-center gap-1 text-xs text-red-500">
           <PaperPlaneIcon />
           <span>Teruskan Ke Whatsapp</span>
         </button>
+        {actionMessage && <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">{actionMessage}</p>}
         <DetailField label="Tanggal" value={item.dateLabel} />
         <DetailField label="Nama Barang" value={item.itemName} />
         <DetailField label="Nama Pemilik Barang" value={item.ownerName} />
@@ -296,7 +347,7 @@ function BarangDetail({
         <DetailField label="Petugas Penerima" value={item.receiver} withAction />
         <div>
           <dt className="text-xs text-slate-500">Tanda Tangan Petugas</dt>
-          <div className="mt-2 flex h-32 items-center justify-center rounded-md border border-slate-300 text-sm text-slate-500">Belum tersedia</div>
+        {item.signature ? <img src={item.signature} alt="Tanda tangan petugas" className="mt-2 h-32 w-full rounded-md border border-slate-300 object-contain" /> : <dd className="mt-2 text-sm text-slate-500">Belum tersedia</dd>}
         </div>
         <DetailField label="Status Barang" value={item.status} />
       </div>
@@ -310,6 +361,7 @@ function BarangDrawer({
   onChange,
   onCounterChange,
   onDocumentationChange,
+  onSignatureChange,
   onCancel,
   onSubmit,
 }: {
@@ -318,6 +370,7 @@ function BarangDrawer({
   onChange: <K extends keyof BarangForm>(field: K, value: BarangForm[K]) => void;
   onCounterChange: (field: "received" | "unit", delta: number) => void;
   onDocumentationChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onSignatureChange: (value: string | null) => void;
   onCancel: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -344,15 +397,20 @@ function BarangDrawer({
           <label className="block text-sm text-slate-600">
             Petugas Penerima<span className="ml-1 text-red-500">*</span>
             <select required value={form.receiver} onChange={(event) => onChange("receiver", event.target.value)} className={fieldClassName}>
-              <option value="">Pilihan petugas belum tersedia</option>
-              {form.receiver && <option value={form.receiver}>{form.receiver}</option>}
+              <option value="">Pilih petugas</option>
+              {Array.from(new Set(demoItems.map((item) => item.receiver).filter((receiver) => receiver !== "—"))).map((receiver) => (
+                <option key={receiver} value={receiver}>{receiver}</option>
+              ))}
             </select>
           </label>
-          <SignatureField />
+          <SignaturePad label="Tanda Tangan Petugas" value={form.signature} onChange={onSignatureChange} />
           <UploadField onChange={onDocumentationChange} />
           <div>
             <span className="text-sm text-slate-600">Status Barang<span className="ml-1 text-red-500">*</span></span>
-            <div className="mt-2 flex min-h-12 items-center rounded-md border border-slate-300 px-3 text-sm text-slate-500">Kontrol Status Barang belum tersedia pada referensi.</div>
+            <select required value={form.status} onChange={(event) => onChange("status", event.target.value)} className={fieldClassName}>
+              <option value="">Pilih status</option>
+              {Array.from(new Set(demoItems.map((item) => item.status))).map((status) => <option key={status} value={status}>{status}</option>)}
+            </select>
           </div>
         </form>
       </section>
@@ -366,10 +424,6 @@ function InputField({ label, required = false, type = "text", value, onChange }:
 
 function CounterField({ label, value, onChange }: { label: string; value: number; onChange: (delta: number) => void }) {
   return <label className="block text-sm text-slate-600">{label}<span className="ml-1 text-red-500">*</span><span className="mt-2 flex items-center justify-between rounded-md border border-slate-300 px-3 py-2.5 text-sm text-slate-700"><span>{value}</span><span className="flex gap-3 text-xl font-semibold"><button type="button" aria-label={`Kurangi ${label}`} onClick={() => onChange(-1)} className="leading-none">−</button><button type="button" aria-label={`Tambah ${label}`} onClick={() => onChange(1)} className="leading-none">+</button></span></span></label>;
-}
-
-function SignatureField() {
-  return <div><span className="text-sm text-slate-600">Tanda Tangan Petugas<span className="ml-1 text-red-500">*</span></span><div className="mt-2 flex h-48 flex-col items-center justify-center rounded-md border border-slate-300 text-sm text-slate-600"><LockIcon /><span className="mt-3">Tap to unlock</span></div></div>;
 }
 
 function UploadField({ onChange }: { onChange: (event: ChangeEvent<HTMLInputElement>) => void }) {
@@ -399,7 +453,6 @@ function MailIcon() { return <svg aria-hidden="true" className="h-4 w-4" viewBox
 function PaperPlaneIcon() { return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m4 4 16 7-16 7 3-7-3-7Z" strokeLinejoin="round" /><path d="M7 11h7" strokeLinecap="round" /></svg>; }
 function CircleArrowIcon() { return <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="8.5" /><path d="m10 8 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 function CameraIcon() { return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5 10.2 4h3.6L15 5.5h2.5A2.5 2.5 0 0 1 20 8v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5V8a2.5 2.5 0 0 1 2.5-2.5H9Zm3 3A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z" /></svg>; }
-function LockIcon() { return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" /></svg>; }
 function ChevronLeftIcon() { return <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m14 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 function ChevronRightIcon() { return <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m10 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 function ExpandIcon() { return <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m16 0v4h-4" strokeLinecap="round" strokeLinejoin="round" /></svg>; }

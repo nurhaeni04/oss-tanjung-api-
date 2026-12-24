@@ -33,7 +33,7 @@ export default function CekValiditasPasBandaraPage() {
       return;
     }
 
-    setMessage("Data berhasil disimpan sementara secara lokal.");
+    setMessage("Validitas tidak dapat dipastikan karena data PAS Bandara untuk pencocokan belum tersedia. Tidak ada status yang diubah.");
   }
 
   return (
