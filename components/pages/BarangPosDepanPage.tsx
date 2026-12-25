@@ -409,7 +409,7 @@ function BarangDrawer({
             <span className="text-sm text-slate-600">Status Barang<span className="ml-1 text-red-500">*</span></span>
             <select required value={form.status} onChange={(event) => onChange("status", event.target.value)} className={fieldClassName}>
               <option value="">Pilih status</option>
-              {Array.from(new Set(demoItems.map((item) => item.status))).map((status) => <option key={status} value={status}>{status}</option>)}
+              {Array.from(new Set([...demoItems.map((item) => item.status), "Sudah Diambil"])).map((status) => <option key={status} value={status}>{status}</option>)}
             </select>
           </div>
         </form>
