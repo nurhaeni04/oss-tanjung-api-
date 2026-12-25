@@ -19,6 +19,7 @@ import PenyisiranPage from "@/components/pages/PenyisiranPage";
 import SCPPage from "@/components/pages/SCPPage";
 import MenuMainPage from "@/components/pages/MenuMainPage";
 import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
+import AboutPage from "@/components/pages/AboutPage";
 import BmnActiveItemsPage from "@/components/pages/BmnActiveItemsPage";
 import BmnInactiveItemsPage from "@/components/pages/BmnInactiveItemsPage";
 import BmnMenuPage from "@/components/pages/BmnMenuPage";
@@ -124,6 +125,14 @@ export default async function RoutedPlaceholder({
 
   if (!entry) {
     notFound();
+  }
+
+  if (entry.section === "Other Menus" && entry.label === "About") {
+    return (
+      <DashboardShell>
+        <AboutPage />
+      </DashboardShell>
+    );
   }
 
   if (entry.section === "Menu BMN") {

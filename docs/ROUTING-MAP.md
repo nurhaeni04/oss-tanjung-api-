@@ -146,7 +146,7 @@ status khusus di bawah, halaman masih berupa placeholder.
 | Nearby Destination | `/nearby-destination` | Placeholder |
 | Profil | `/profil` | Placeholder |
 | Logout | `/logout` | Placeholder; autentikasi belum tersedia |
-| About | `/about` | Placeholder |
+| About | `/about` | Implemented; menggunakan konten resmi |
 
 `Nearby Destination` muncul pada dua lokasi menu, tetapi keduanya saat ini
 menggunakan route yang sama karena belum ada bukti bahwa fungsinya berbeda.
