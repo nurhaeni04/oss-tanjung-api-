@@ -22,6 +22,7 @@ import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
 import { NearbyDestinationDetail } from "@/components/pages/NearbyDestinationPage";
 import PpidInformasiPublikPage from "@/components/pages/PpidInformasiPublikPage";
 import PpidLayananInformasiPage from "@/components/pages/PpidLayananInformasiPage";
+import PpidProfilePage from "@/components/pages/PpidProfilePage";
 import PlaceholderPage from "@/components/pages/PlaceholderPage";
 import { navigationEntries } from "@/components/layout/navigation";
 import { requireInternalAccess } from "@/lib/supabase/require-internal-access";
@@ -158,6 +159,14 @@ export default async function RoutedPlaceholder({
     return (
       <DashboardShell>
         <AdminPerizinanPage title={entry.label} href={entry.href} />
+      </DashboardShell>
+    );
+  }
+
+  if (entry.section === "PPID" && entry.label === "Profil PPID") {
+    return (
+      <DashboardShell>
+        <PpidProfilePage />
       </DashboardShell>
     );
   }

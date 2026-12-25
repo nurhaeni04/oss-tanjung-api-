@@ -176,7 +176,6 @@ function HeadProfile({ title, href }: PpidInfoProps) {
         </p>
         <div className="mt-5 flex flex-col gap-5 sm:flex-row">
           <div className="relative h-64 w-full max-w-xs overflow-hidden rounded-lg bg-slate-100">
-            <Image src="/ppid/kepala-kantor.jpg" alt="Kepala Kantor UPPU Kelas III Tanjung Api" fill sizes="320px" className="object-cover" />
           </div>
           <div className="space-y-3 text-sm leading-6 text-slate-700">
             <p><strong>Kepala Kantor UPPU Kelas III Tanjung Api:</strong><br />Andi Ruslan, S.T.</p>
