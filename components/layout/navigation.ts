@@ -209,8 +209,9 @@ export const standaloneMenus = [
   "About",
 ];
 
-export const navigationEntries: NavigationEntry[] = menuGroups.flatMap(
-  (group) =>
+export const navigationEntries: NavigationEntry[] = [
+  { label: "Menu BMN", href: "/menu-bmn", section: "Menu BMN" },
+  ...menuGroups.flatMap((group) =>
     group.items.flatMap((item) => {
       const parentEntry = {
         label: item.title,
@@ -232,7 +233,8 @@ export const navigationEntries: NavigationEntry[] = menuGroups.flatMap(
         })),
       ];
     }),
-).concat(
+  ),
+].concat(
   standaloneMenus.map((label) => ({
     label,
     href: getStandaloneHref(label),

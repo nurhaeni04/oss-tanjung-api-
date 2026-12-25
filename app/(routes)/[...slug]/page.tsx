@@ -19,6 +19,13 @@ import PenyisiranPage from "@/components/pages/PenyisiranPage";
 import SCPPage from "@/components/pages/SCPPage";
 import MenuMainPage from "@/components/pages/MenuMainPage";
 import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
+import BmnActiveItemsPage from "@/components/pages/BmnActiveItemsPage";
+import BmnInactiveItemsPage from "@/components/pages/BmnInactiveItemsPage";
+import BmnMenuPage from "@/components/pages/BmnMenuPage";
+import BmnRegistrationPage from "@/components/pages/BmnRegistrationPage";
+import BmnRepairHistoryPage from "@/components/pages/BmnRepairHistoryPage";
+import BmnUnitRequestStatusPage from "@/components/pages/BmnUnitRequestStatusPage";
+import InventarisBarangMilikNegaraPage from "@/components/pages/InventarisBarangMilikNegaraPage";
 import { NearbyDestinationDetail } from "@/components/pages/NearbyDestinationPage";
 import PpidInformasiPublikPage from "@/components/pages/PpidInformasiPublikPage";
 import PpidLayananInformasiPage from "@/components/pages/PpidLayananInformasiPage";
@@ -44,6 +51,15 @@ const avsecPages: Record<string, ComponentType> = {
   "Laporan Dinas": LaporanDinasPage,
   "Cek Validitas PAS Bandara": CekValiditasPasBandaraPage,
   "Perizinan PAS Visitor": PerizinanPasVisitorPage,
+};
+
+const bmnPages: Record<string, ComponentType> = {
+  "Menu BMN": BmnMenuPage,
+  "Registrasi Barang Baru": BmnRegistrationPage,
+  "Daftar Barang Aktif": BmnActiveItemsPage,
+  "Daftar Barang Tidak Aktif": BmnInactiveItemsPage,
+  "Status Permintaan Unit": BmnUnitRequestStatusPage,
+  "History Perbaikan": BmnRepairHistoryPage,
 };
 
 export function generateStaticParams() {
@@ -108,6 +124,28 @@ export default async function RoutedPlaceholder({
 
   if (!entry) {
     notFound();
+  }
+
+  if (entry.section === "Menu BMN") {
+    const BmnPage = bmnPages[entry.label];
+    if (BmnPage) {
+      return (
+        <DashboardShell>
+          <BmnPage />
+        </DashboardShell>
+      );
+    }
+  }
+
+  if (
+    entry.section === "Other Menus" &&
+    entry.label === "Inventaris Barang Milik Negara"
+  ) {
+    return (
+      <DashboardShell>
+        <InventarisBarangMilikNegaraPage />
+      </DashboardShell>
+    );
   }
 
   const AvsecPage = entry.section === "AVSEC" ? avsecPages[entry.label] : undefined;

@@ -32,10 +32,9 @@ app/
 │   └── [...slug]/page.tsx
 ```
 
-`app/(routes)/[...slug]/page.tsx` menangani seluruh entri menu lain yang
-terdaftar di `navigationEntries`. Route tersebut menampilkan
-`PlaceholderPage`, sehingga menu tetap dapat dibuka tanpa mengarang proses
-bisnis yang belum tersedia.
+`app/(routes)/[...slug]/page.tsx` menangani entri yang terdaftar di
+`navigationEntries`. Modul yang sudah tersedia diarahkan ke komponennya;
+entri yang belum memiliki implementasi khusus menampilkan `PlaceholderPage`.
 
 ## Peta menu dan status halaman
 
@@ -122,11 +121,12 @@ status khusus di bawah, halaman masih berupa placeholder.
 
 | Label | Route | Status |
 |---|---|---|
-| Registrasi Barang Baru | `/menu-bmn/registrasi-barang-baru` | Placeholder |
-| Daftar Barang Aktif | `/menu-bmn/daftar-barang-aktif` | Placeholder |
-| Daftar Barang Tidak Aktif | `/menu-bmn/daftar-barang-tidak-aktif` | Placeholder |
-| Status Permintaan Unit | `/menu-bmn/status-permintaan-unit` | Placeholder |
-| History Perbaikan | `/menu-bmn/history-perbaikan` | Placeholder |
+| Menu BMN | `/menu-bmn` | Implemented; landing page |
+| Registrasi Barang Baru | `/menu-bmn/registrasi-barang-baru` | Implemented, local state |
+| Daftar Barang Aktif | `/menu-bmn/daftar-barang-aktif` | Implemented, localStorage |
+| Daftar Barang Tidak Aktif | `/menu-bmn/daftar-barang-tidak-aktif` | Implemented, localStorage |
+| Status Permintaan Unit | `/menu-bmn/status-permintaan-unit` | Implemented, localStorage |
+| History Perbaikan | `/menu-bmn/history-perbaikan` | Implemented, localStorage |
 
 ### PPID
 
@@ -142,7 +142,7 @@ status khusus di bawah, halaman masih berupa placeholder.
 |---|---|---|
 | Permohonan | `/permohonan` | Implemented, local state; mencakup Permohonan Izin Saya dan Permohonan Izin Pegawai |
 | Laporan WFA | `/laporan-wfa` | Implemented, local state; form WFA tersedia melalui tombol Add |
-| Inventaris Barang Milik Negara | `/inventaris-barang-milik-negara` | Implemented, local state |
+| Inventaris Barang Milik Negara | `/inventaris-barang-milik-negara` | Implemented, local state; also the destination of Form Inventarisasi |
 | Nearby Destination | `/nearby-destination` | Placeholder |
 | Profil | `/profil` | Placeholder |
 | Logout | `/logout` | Placeholder; autentikasi belum tersedia |
