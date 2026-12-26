@@ -7,14 +7,23 @@ import CeklistKendaraanPage from "@/components/pages/CeklistKendaraanPage";
 import CekValiditasPasBandaraPage from "@/components/pages/CekValiditasPasBandaraPage";
 import CctvPage from "@/components/pages/CctvPage";
 import ELearningPage from "@/components/pages/ELearningPage";
+import ELearningBanglandPage from "@/components/pages/ELearningBanglandPage";
+import InspeksiSisiDaratPage from "@/components/pages/InspeksiSisiDaratPage";
+import InspeksiSisiUdaraPage from "@/components/pages/InspeksiSisiUdaraPage";
+import KondisiKonstruksiPerkerasanPage from "@/components/pages/KondisiKonstruksiPerkerasanPage";
 import LogDKTPage from "@/components/pages/LogDKTPage";
+import LogbookA2BPage from "@/components/pages/LogbookA2BPage";
+import LogbookBanglandPage from "@/components/pages/LogbookBanglandPage";
+import LogbookSolarPage from "@/components/pages/LogbookSolarPage";
 import LogKegiatanPage from "@/components/pages/LogKegiatanPage";
 import LaporanDinasPage from "@/components/pages/LaporanDinasPage";
 import LaporanKejadianPage from "@/components/pages/LaporanKejadianPage";
 import LaporanTemuanPage from "@/components/pages/LaporanTemuanPage";
+import MaintenanceMowerTractorPage from "@/components/pages/MaintenanceMowerTractorPage";
 import PengendalianHewanLiarPage from "@/components/pages/PengendalianHewanLiarPage";
 import PerizinanPasVisitorPage from "@/components/pages/PerizinanPasVisitorPage";
 import PeminjamanKunciPage from "@/components/pages/PeminjamanKunciPage";
+import PinjamanPeralatanPage from "@/components/pages/PinjamanPeralatanPage";
 import PenyisiranPage from "@/components/pages/PenyisiranPage";
 import SCPPage from "@/components/pages/SCPPage";
 import MenuMainPage from "@/components/pages/MenuMainPage";
@@ -52,6 +61,18 @@ const avsecPages: Record<string, ComponentType> = {
   "Laporan Dinas": LaporanDinasPage,
   "Cek Validitas PAS Bandara": CekValiditasPasBandaraPage,
   "Perizinan PAS Visitor": PerizinanPasVisitorPage,
+};
+
+const banglandAabPages: Record<string, ComponentType> = {
+  "Inspeksi Sisi Udara": InspeksiSisiUdaraPage,
+  "Logbook BANGLAND": LogbookBanglandPage,
+  "Kondisi Konstruksi Perkerasan": KondisiKonstruksiPerkerasanPage,
+  "Maintenance Mower Tractor": MaintenanceMowerTractorPage,
+  "Inspeksi Sisi Darat": InspeksiSisiDaratPage,
+  "Logbook A2B": LogbookA2BPage,
+  "Logbook Solar": LogbookSolarPage,
+  "Pinjaman Peralatan": PinjamanPeralatanPage,
+  "E-Learning BANGLAND": ELearningBanglandPage,
 };
 
 const bmnPages: Record<string, ComponentType> = {
@@ -162,6 +183,18 @@ export default async function RoutedPlaceholder({
     return (
       <DashboardShell>
         <AvsecPage />
+      </DashboardShell>
+    );
+  }
+
+  const BanglandAabPage =
+    entry.section === "BANGLAND AAB"
+      ? banglandAabPages[entry.label]
+      : undefined;
+  if (BanglandAabPage) {
+    return (
+      <DashboardShell>
+        <BanglandAabPage />
       </DashboardShell>
     );
   }
