@@ -4,12 +4,12 @@ import { FormEvent, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 const categories = [
-  { name: "All", count: 0 },
-  { name: "Administrasi", count: 180 },
-  { name: "Avsec", count: 261 },
-  { name: "Bangland A2B", count: 45 },
-  { name: "Listrik", count: 23 },
-  { name: "PKP-PK", count: 17 },
+  { name: "All" },
+  { name: "Administrasi" },
+  { name: "Avsec" },
+  { name: "Bangland A2B" },
+  { name: "Listrik" },
+  { name: "PKP-PK" },
 ];
 
 type InventoryItem = {
@@ -115,10 +115,24 @@ export default function InventarisBarangMilikNegaraPage() {
     [items, selectedCategory],
   );
 
-  const groupedItems = useMemo(() => visibleItems.reduce<Record<string, InventoryItem[]>>((groups, item) => {
-    groups[item.location] = [...(groups[item.location] ?? []), item];
-    return groups;
-  }, {}), [visibleItems]);
+  const categoryCounts = useMemo(
+    () => items.reduce<Record<string, number>>((counts, item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+      return counts;
+    }, {}),
+    [items],
+  );
+
+  const groupedItems = useMemo(
+    () => visibleItems.reduce<Record<string, Record<string, InventoryItem[]>>>((groups, item) => {
+      const categoryGroups = groups[item.category] ?? {};
+      const room = item.room.trim() || item.location.trim();
+      categoryGroups[room] = [...(categoryGroups[room] ?? []), item];
+      groups[item.category] = categoryGroups;
+      return groups;
+    }, {}),
+    [visibleItems],
+  );
 
   const selectedItem = visibleItems.find((item) => item.id === selectedId) ?? null;
 
@@ -245,19 +259,31 @@ export default function InventarisBarangMilikNegaraPage() {
                   className={`flex w-full items-center justify-between rounded-full px-3 py-2 text-left text-xs ${selectedCategory === category.name ? "bg-red-100 font-medium text-red-500" : "text-slate-700 hover:bg-slate-50"}`}
                 >
                   <span>{category.name}</span>
-                  {category.name !== "All" && <span className="rounded bg-slate-100 px-1.5 text-[10px] text-slate-500">{category.count}</span>}
+                  {category.name !== "All" && <span className="rounded bg-slate-100 px-1.5 text-[10px] text-slate-500">{categoryCounts[category.name] ?? 0}</span>}
                 </button>
               ))}
             </div>
           </aside>
 
           <div className="min-h-0 overflow-y-auto bg-white">
-            {Object.entries(groupedItems).map(([location, locationItems]) => (
-              <section key={location}>
-                <h2 className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">{location}</h2>
-                {locationItems.map((item) => <InventoryRow key={item.id} item={item} selected={item.id === selectedItem?.id} onSelect={() => setSelectedId(item.id)} />)}
-              </section>
-            ))}
+            {Object.entries(groupedItems).map(([categoryName, roomGroups]) => {
+              const categoryItemCount = Object.values(roomGroups).reduce(
+                (count, roomItems) => count + roomItems.length,
+                0,
+              );
+
+              return (
+                <section key={categoryName}>
+                  <h2 className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">{categoryName} ({categoryItemCount})</h2>
+                  {Object.entries(roomGroups).map(([room, roomItems]) => (
+                    <section key={`${categoryName}-${room}`}>
+                      <h3 className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">{room} ({roomItems.length})</h3>
+                      {roomItems.map((item) => <InventoryRow key={item.id} item={item} selected={item.id === selectedItem?.id} onSelect={() => setSelectedId(item.id)} />)}
+                    </section>
+                  ))}
+                </section>
+              );
+            })}
             {visibleItems.length === 0 && <p className="p-6 text-sm text-slate-500">Tidak ada inventaris pada kategori ini.</p>}
           </div>
 
