@@ -101,6 +101,25 @@ const initialForm: InventoryForm = {
   items: Array.from({ length: 7 }, emptyGroup),
 };
 
+const responsibleUnitOptions = [
+  "Administrasi",
+  "AVSEC",
+  "BANGLAND A2B",
+  "Hygiene Sanitasi",
+  "Listrik",
+  "PKP-PK",
+];
+
+const buildingOptions = [
+  "Administrasi",
+  "Terminal",
+  "Pos Penjagaan",
+  "Pos Polisi",
+  "Workshop",
+  "Fire Station",
+  "Power House",
+];
+
 export default function InventarisBarangMilikNegaraPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [items, setItems] = useState(initialItems);
@@ -417,8 +436,18 @@ function InventoryDrawer({
           <TextField label="Tahun Inventarisasi" value={form.year} onChange={(value) => onGeneralChange("year", value)} />
           <TextField label="Bulan Inventarisasi" value={form.month} onChange={(value) => onGeneralChange("month", value)} />
           <TextField label="Tanggal Pendataan" value={form.collectionDate} onChange={(value) => onGeneralChange("collectionDate", value)} />
-          <EmptySelect label="Unit Penanggung Jawab" />
-          <EmptySelect label="Nama Gedung" />
+          <SelectField
+            label="Unit Penanggung Jawab"
+            value={form.responsibleUnit}
+            options={responsibleUnitOptions}
+            onChange={(value) => onGeneralChange("responsibleUnit", value)}
+          />
+          <SelectField
+            label="Nama Gedung"
+            value={form.building}
+            options={buildingOptions}
+            onChange={(value) => onGeneralChange("building", value)}
+          />
           <TextField label="Nama Ruangan" value={form.room} onChange={(value) => onGeneralChange("room", value)} />
           {form.items.map((item, index) => (
             <InventoryGroupFields key={index} index={index} item={item} onChange={onGroupChange} />
@@ -457,8 +486,17 @@ function TextField({ label, value, onChange }: { label: string; value: string; o
   return <label className={fieldLabel}>{label}<input type="text" value={value} onChange={(event) => onChange(event.target.value)} className={inputStyle} /></label>;
 }
 
-function EmptySelect({ label }: { label: string }) {
-  return <label className={fieldLabel}>{label}<select defaultValue="" className={inputStyle}><option value="" /></select></label>;
+function SelectField({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) {
+  return (
+    <label className={fieldLabel}>
+      {label}
+      <select value={value} onChange={(event) => onChange(event.target.value)} className={inputStyle}>
+        <option value="">Pilih...</option>
+        {value && !options.includes(value) && <option value={value}>{value}</option>}
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </label>
+  );
 }
 
 function StepperField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
