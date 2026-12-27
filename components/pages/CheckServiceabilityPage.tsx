@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -246,7 +247,7 @@ export default function CheckServiceabilityPage() {
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 text-sm text-slate-500">
-            <span>BANGLAND AAB</span><span aria-hidden="true">›</span>
+            <Link href="/bangland-aab" className="transition-colors hover:text-blue-600">BANGLAND AAB</Link><span aria-hidden="true">›</span>
             <span className="truncate font-medium text-slate-700">Check Serviceability</span>
           </div>
           <div className="flex items-center gap-2">

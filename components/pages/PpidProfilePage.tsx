@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Image from "next/image";
+import { getNavigationGroupHref } from "@/components/layout/navigation";
 
 const profileItems = [
   "Profil Singkat PPID",
@@ -27,7 +29,7 @@ export default function PpidProfilePage() {
                 aria-label="Breadcrumb"
                 className="text-sm text-slate-400"
               >
-                <span>PPID</span>
+                <Link href={getNavigationGroupHref("PPID")} className="transition-colors hover:text-blue-600">PPID</Link>
                 <span className="mx-2" aria-hidden="true">
                   &gt;
                 </span>

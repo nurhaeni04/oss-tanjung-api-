@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 type PasForm = {
@@ -41,7 +42,7 @@ export default function CekValiditasPasBandaraPage() {
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <span>AVSEC</span>
+            <Link href="/avsec" className="transition-colors hover:text-blue-600">AVSEC</Link>
             <span aria-hidden="true">›</span>
             <span className="font-medium text-slate-700">Cek Validitas PAS Bandara</span>
           </div>

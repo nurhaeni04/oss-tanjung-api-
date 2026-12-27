@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import {
+  getNavigationGroupHref,
+  getNavigationHref,
+  menuGroups,
+} from "@/components/layout/navigation";
 import { NearbyDestinationMain } from "@/components/pages/NearbyDestinationPage";
 
 type MenuMainPageProps = {
@@ -14,6 +19,16 @@ const buttonClass =
 
 const fieldClass =
   "mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+
+function getMenuChildren(parentTitle: string) {
+  const item = menuGroups
+    .find((group) => group.title === "Menu")
+    ?.items.find((candidate) => candidate.title === parentTitle);
+  if (!item?.children) {
+    throw new Error(`Navigation submenu "${parentTitle}" was not found.`);
+  }
+  return item.children;
+}
 
 export default function MenuMainPage({ title, href }: MenuMainPageProps) {
   if (title === "Flight Status Information") return <InfoPage title={title} href={href} />;
@@ -56,7 +71,7 @@ function PageShell({
   const getBreadcrumb = () => {
     if (href.startsWith("/e-information")) {
       const items = [
-        { label: "Menu Utama", href: "/" },
+        { label: "Menu", href: getNavigationGroupHref("Menu") },
         { label: "E-Information", href: "/e-information" },
       ];
       if (title !== "E-Information") items.push({ label: title, href });
@@ -64,14 +79,14 @@ function PageShell({
     }
     if (href.startsWith("/layanan-perizinan")) {
       const items = [
-        { label: "Menu Utama", href: "/" },
+        { label: "Menu", href: getNavigationGroupHref("Menu") },
         { label: "Layanan Perizinan", href: "/layanan-perizinan" },
       ];
       if (title !== "Layanan Perizinan") items.push({ label: title, href });
       return items;
     }
     return [
-      { label: "Menu Utama", href: "/" },
+      { label: "Menu", href: getNavigationGroupHref("Menu") },
       { label: title, href },
     ];
   };
@@ -160,28 +175,17 @@ function NearbyPage({ title, href }: { title: string; href: string }) {
 }
 
 function EInformationIndex({ title, href }: { title: string; href: string }) {
-  const cards = [
-    {
-      title: "Unduh Aplikasi OSS Tanjung Api",
-      href: "/e-information/unduh-aplikasi-oss-tanjung-api",
-      description: "Dapatkan informasi terkait penerbangan pada Bandar Udara Tanjung Api.",
-    },
-    {
-      title: "Alur Pelayanan via OSS Tanjung Api",
-      href: "/e-information/alur-pelayanan-via-oss-tanjung-api",
-      description: "Berikut ini adalah panduan alur pelayanan, pembelian snack, dan pemberian PAS.",
-    },
-    {
-      title: "Informasi Penerbangan 2024",
-      href: "/e-information/informasi-penerbangan-2024",
-      description: "Jadwal dan tarif tiket pesawat yang melalui Bandar Udara Tanjung Api.",
-    },
-    {
-      title: "Hari Penerbangan Sipil Internasional",
-      href: "/e-information/hari-penerbangan-sipil-internasional",
-      description: "Tujuan hari penerbangan sipil internasional.",
-    },
-  ];
+  const descriptions: Record<string, string> = {
+    "Unduh Aplikasi OSS Tanjung Api": "Dapatkan informasi terkait penerbangan pada Bandar Udara Tanjung Api.",
+    "Alur Pelayanan via OSS Tanjung Api": "Berikut ini adalah panduan alur pelayanan, pembelian snack, dan pemberian PAS.",
+    "Informasi Penerbangan 2024": "Jadwal dan tarif tiket pesawat yang melalui Bandar Udara Tanjung Api.",
+    "Hari Penerbangan Sipil Internasional": "Tujuan hari penerbangan sipil internasional.",
+  };
+  const cards = getMenuChildren("E-Information").map((childTitle) => ({
+    title: childTitle,
+    href: getNavigationHref("Menu", childTitle, "E-Information"),
+    description: descriptions[childTitle] ?? "",
+  }));
   return (
     <PageShell title={title} href={href}>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -286,24 +290,29 @@ function CivilAviationDayPage({ title, href }: { title: string; href: string }) 
 }
 
 function PermitIndex({ title, href }: { title: string; href: string }) {
-  const cards = [
-    { title: "PAS Orang", href: "/layanan-perizinan/pas-orang", description: "Ajukan permohonan PAS Orang." },
-    { title: "Tanda Izin Mengemudi", href: "/layanan-perizinan/tanda-izin-mengemudi", description: "Ajukan permohonan tanda izin mengemudi." },
-    { title: "PAS Kendaraan", href: "/layanan-perizinan/pas-kendaraan", description: "Ajukan permohonan PAS Kendaraan." },
-    { title: "Informasi Pelayanan PAS", href: "/layanan-perizinan/informasi-pelayanan-pas", description: "Video dan dokumen pendukung pelayanan PAS." },
-    { title: "Draft Permohonan", href: "/layanan-perizinan/draft-permohonan", description: "Lihat berkas yang belum diajukan atau dikembalikan." },
-    { title: "Permohonan Anda", href: "/layanan-perizinan/permohonan-anda", description: "Daftar permohonan PAS Orang Anda." },
-    { title: "Permohonan Tim Anda", href: "/layanan-perizinan/permohonan-tim-anda", description: "Daftar permohonan anggota tim Anda." },
-    { title: "Permohonan PAS Kendaraan", href: "/layanan-perizinan/permohonan-pas-kendaraan", description: "Daftar permohonan PAS Kendaraan." },
-    { title: "Nilai CBT Saya", href: "/layanan-perizinan/nilai-cbt-saya", description: "Informasi status dan hasil CBT PAS Orang." },
-  ];
+  const descriptions: Record<string, string> = {
+    "PAS Orang": "Ajukan permohonan PAS Orang.",
+    "Tanda Izin Mengemudi": "Ajukan permohonan tanda izin mengemudi.",
+    "PAS Kendaraan": "Ajukan permohonan PAS Kendaraan.",
+    "Informasi Pelayanan PAS": "Video dan dokumen pendukung pelayanan PAS.",
+    "Draft Permohonan": "Lihat berkas yang belum diajukan atau dikembalikan.",
+    "Permohonan Anda": "Daftar permohonan PAS Orang Anda.",
+    "Permohonan Tim Anda": "Daftar permohonan anggota tim Anda.",
+    "Permohonan PAS Kendaraan": "Daftar permohonan PAS Kendaraan.",
+    "Nilai CBT Saya": "Informasi status dan hasil CBT PAS Orang.",
+  };
+  const cards = getMenuChildren("Layanan Perizinan").map((childTitle) => ({
+    title: childTitle,
+    href: getNavigationHref("Menu", childTitle, "Layanan Perizinan"),
+    description: descriptions[childTitle] ?? "",
+  }));
   return (
     <PageShell title={title} href={href}>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
           <article key={card.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">{card.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{card.description}</p>
+            {card.description && <p className="mt-2 text-sm leading-6 text-slate-600">{card.description}</p>}
             <Link className="mt-4 inline-block text-sm font-semibold text-blue-600" href={card.href}>Buka</Link>
           </article>
         ))}

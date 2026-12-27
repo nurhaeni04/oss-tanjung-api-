@@ -27,8 +27,10 @@ import PinjamanPeralatanPage from "@/components/pages/PinjamanPeralatanPage";
 import PenyisiranPage from "@/components/pages/PenyisiranPage";
 import SCPPage from "@/components/pages/SCPPage";
 import MenuMainPage from "@/components/pages/MenuMainPage";
+import NavigationGroupIndexPage from "@/components/pages/NavigationGroupIndexPage";
 import AdminPerizinanPage from "@/components/pages/AdminPerizinanPage";
 import AboutPage from "@/components/pages/AboutPage";
+import BanglandAabMenuPage from "@/components/pages/BanglandAabMenuPage";
 import BmnActiveItemsPage from "@/components/pages/BmnActiveItemsPage";
 import BmnInactiveItemsPage from "@/components/pages/BmnInactiveItemsPage";
 import BmnMenuPage from "@/components/pages/BmnMenuPage";
@@ -165,6 +167,26 @@ export default async function RoutedPlaceholder({
         </DashboardShell>
       );
     }
+  }
+
+  if (entry.section === "BANGLAND AAB" && entry.label === "BANGLAND AAB") {
+    return (
+      <DashboardShell>
+        <BanglandAabMenuPage />
+      </DashboardShell>
+    );
+  }
+
+  if (
+    entry.label === entry.section &&
+    entry.section !== "Menu BMN" &&
+    entry.section !== "BANGLAND AAB"
+  ) {
+    return (
+      <DashboardShell>
+        <NavigationGroupIndexPage title={entry.section} />
+      </DashboardShell>
+    );
   }
 
   if (

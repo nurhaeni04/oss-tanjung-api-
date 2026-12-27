@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -234,7 +235,7 @@ export default function LogbookSolarPage() {
     <section className="flex-1 overflow-hidden bg-slate-50">
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-500"><span>BANGLAND AAB</span><span aria-hidden="true">›</span><span className="truncate font-medium text-slate-700">Logbook Solar</span></div>
+          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-500"><Link href="/bangland-aab" className="transition-colors hover:text-blue-600">BANGLAND AAB</Link><span aria-hidden="true">›</span><span className="truncate font-medium text-slate-700">Logbook Solar</span></div>
           <div className="flex items-center gap-2"><button type="button" disabled={!isLoaded} onClick={openAddForm} className={addButton}>+ Add</button><button type="button" aria-expanded={filterOpen} onClick={() => setFilterOpen((value) => !value)} className={iconButton} aria-label="Filter">Filter</button></div>
         </header>
         {filterOpen && (

@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import {
+  getNavigationGroupHref,
+  getNavigationHref,
+} from "@/components/layout/navigation";
 
 type PpidInfoProps = {
   title: string;
@@ -30,13 +34,22 @@ export default function PpidInformasiPublikPage({ title, href }: PpidInfoProps) 
 function Breadcrumb({ title, parent }: { title: string; parent?: string }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-5 text-sm text-slate-500">
-      <Link href="/ppid/profil-ppid" className="hover:text-blue-600">PPID</Link>
+      <Link href={getNavigationGroupHref("PPID")} className="hover:text-blue-600">PPID</Link>
       <span className="mx-2" aria-hidden="true">&gt;</span>
-      <Link href="/ppid/informasi-publik" className="hover:text-blue-600">Informasi Publik</Link>
-      {parent && (
+      {title === "Informasi Publik" ? (
+        <span className="text-slate-800">Informasi Publik</span>
+      ) : (
+        <Link href={getNavigationHref("PPID", "Informasi Publik")} className="hover:text-blue-600">Informasi Publik</Link>
+      )}
+      {parent && parent !== title && (
         <>
           <span className="mx-2" aria-hidden="true">&gt;</span>
-          <span className="text-slate-700">{parent}</span>
+          <Link
+            href={getNavigationHref("PPID", parent, "Informasi Publik")}
+            className="hover:text-blue-600"
+          >
+            {parent}
+          </Link>
         </>
       )}
       {title !== "Informasi Publik" && (

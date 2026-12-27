@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -225,7 +226,7 @@ export default function KondisiKonstruksiPerkerasanPage() {
     <section className="flex-1 overflow-hidden bg-slate-50">
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-sm text-slate-500"><span>BANGLAND AAB</span><span aria-hidden="true">›</span><span className="font-medium text-slate-700">Kondisi Konstruksi Perkerasan</span></div>
+          <div className="flex items-center gap-2 text-sm text-slate-500"><Link href="/bangland-aab" className="transition-colors hover:text-blue-600">BANGLAND AAB</Link><span aria-hidden="true">›</span><span className="font-medium text-slate-700">Kondisi Konstruksi Perkerasan</span></div>
           <div className="flex items-center gap-2"><button type="button" disabled={!isLoaded} onClick={openAddForm} className={addButton}>+ Add</button><button type="button" aria-expanded={filterOpen} onClick={() => setFilterOpen((value) => !value)} className={iconButton}>Filter</button></div>
         </header>
         <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:px-8"><label className="relative block max-w-md"><SearchIcon /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Kondisi Konstruksi Perkerasan" className="w-full rounded-md border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100" /></label></div>

@@ -1,37 +1,17 @@
 import Link from "next/link";
+import { getNavigationHref, menuGroups } from "@/components/layout/navigation";
 
-const bmnCards = [
-  {
-    title: "Registrasi Barang Baru",
-    description: "Tambahkan data barang milik negara baru.",
-    href: "/menu-bmn/registrasi-barang-baru",
-    icon: "plus",
-  },
-  {
-    title: "Daftar Barang Aktif",
-    description: "Lihat daftar barang BMN yang aktif.",
-    href: "/menu-bmn/daftar-barang-aktif",
-    icon: "box",
-  },
-  {
-    title: "Daftar Barang Tidak Aktif",
-    description: "Lihat daftar barang BMN yang tidak aktif.",
-    href: "/menu-bmn/daftar-barang-tidak-aktif",
-    icon: "archive",
-  },
-  {
-    title: "Status Permintaan Unit",
-    description: "Pantau status permintaan unit.",
-    href: "/menu-bmn/status-permintaan-unit",
-    icon: "check",
-  },
-  {
-    title: "History Perbaikan",
-    description: "Lihat riwayat perbaikan barang.",
-    href: "/menu-bmn/history-perbaikan",
-    icon: "wrench",
-  },
-];
+const bmnCardDetails: Record<string, { description: string; icon: string }> = {
+  "Registrasi Barang Baru": { description: "Tambahkan data barang milik negara baru.", icon: "plus" },
+  "Daftar Barang Aktif": { description: "Lihat daftar barang BMN yang aktif.", icon: "box" },
+  "Daftar Barang Tidak Aktif": { description: "Lihat daftar barang BMN yang tidak aktif.", icon: "archive" },
+  "Status Permintaan Unit": { description: "Pantau status permintaan unit.", icon: "check" },
+  "History Perbaikan": { description: "Lihat riwayat perbaikan barang.", icon: "wrench" },
+};
+
+const bmnGroup = menuGroups.find((group) => group.title === "Menu BMN");
+if (!bmnGroup) throw new Error("Navigation group \"Menu BMN\" was not found.");
+const bmnItems = bmnGroup.items;
 
 export default function BmnMenuPage() {
   return (
@@ -45,19 +25,22 @@ export default function BmnMenuPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {bmnCards.map((card) => (
+          {bmnItems.map((item) => {
+            const details = bmnCardDetails[item.title];
+            return (
             <Link
-              key={card.title}
-              href={card.href}
+              key={item.title}
+              href={getNavigationHref("Menu BMN", item.title)}
               className="group min-h-64 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
             >
               <div className="flex h-44 items-center justify-center rounded-lg bg-slate-50 text-blue-600 transition group-hover:bg-blue-50">
-                <BmnCardIcon name={card.icon} />
+                <BmnCardIcon name={details?.icon ?? "box"} />
               </div>
-              <h2 className="mt-4 text-sm font-medium text-slate-700">{card.title}</h2>
-              <p className="mt-1 text-xs text-slate-500">{card.description}</p>
+              <h2 className="mt-4 text-sm font-medium text-slate-700">{item.title}</h2>
+              {details?.description && <p className="mt-1 text-xs text-slate-500">{details.description}</p>}
             </Link>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

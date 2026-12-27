@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { navigationEntries } from "@/components/layout/navigation";
 
 type PlaceholderPageProps = {
   title: string;
@@ -13,6 +14,10 @@ export default function PlaceholderPage({
   href,
   note = "Halaman atau modul ini sedang dalam tahap pengembangan.",
 }: PlaceholderPageProps) {
+  const sectionEntry = navigationEntries.find(
+    (entry) => entry.label === section && entry.section === section,
+  );
+
   return (
     <section className="flex-1 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-4xl">
@@ -23,7 +28,13 @@ export default function PlaceholderPage({
           <span className="mx-2" aria-hidden="true">
             /
           </span>
-          <span>{section}</span>
+          {sectionEntry ? (
+            <Link href={sectionEntry.href} className="transition-colors hover:text-blue-600">
+              {section}
+            </Link>
+          ) : (
+            <span>{section}</span>
+          )}
           <span className="mx-2" aria-hidden="true">
             /
           </span>

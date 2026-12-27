@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import {
   bmnInactiveItemsStorageKey,
@@ -119,7 +120,7 @@ export default function BmnInactiveItemsPage() {
     <section className="flex-1 overflow-hidden bg-slate-50">
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <div className="flex items-center border-b border-slate-200 bg-white px-4 py-4 text-sm text-slate-500 sm:px-6">
-          <span>Menu BMN</span>
+          <Link href="/menu-bmn" className="transition-colors hover:text-blue-600">Menu BMN</Link>
           <span className="mx-2" aria-hidden="true">›</span>
           <span className="font-medium text-slate-700">Daftar Barang Tidak Aktif</span>
         </div>

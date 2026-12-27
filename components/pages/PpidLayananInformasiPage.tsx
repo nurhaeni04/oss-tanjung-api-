@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import {
+  getNavigationGroupHref,
+  getNavigationHref,
+} from "@/components/layout/navigation";
 import { FormEvent, useState } from "react";
 
 type PageProps = { title: string; href: string };
@@ -31,9 +35,13 @@ export default function PpidLayananInformasiPage({ title, href }: PageProps) {
 function Breadcrumb({ title }: { title: string }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-5 text-sm text-slate-500">
-      <Link href="/ppid/profil-ppid" className="hover:text-blue-600">PPID</Link>
+      <Link href={getNavigationGroupHref("PPID")} className="hover:text-blue-600">PPID</Link>
       <span className="mx-2" aria-hidden="true">&gt;</span>
-      <Link href="/ppid/layanan-informasi" className="hover:text-blue-600">Layanan Informasi</Link>
+      {title === "Layanan Informasi" ? (
+        <span className="text-slate-800">Layanan Informasi</span>
+      ) : (
+        <Link href={getNavigationHref("PPID", "Layanan Informasi")} className="hover:text-blue-600">Layanan Informasi</Link>
+      )}
       {title !== "Layanan Informasi" && (
         <>
           <span className="mx-2" aria-hidden="true">&gt;</span>

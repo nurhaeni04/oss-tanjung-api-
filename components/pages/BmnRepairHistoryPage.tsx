@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ChangeEvent,
   FormEvent,
@@ -163,7 +164,7 @@ export default function BmnRepairHistoryPage() {
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <span>Menu BMN</span>
+            <Link href="/menu-bmn" className="transition-colors hover:text-blue-600">Menu BMN</Link>
             <span aria-hidden="true">›</span>
             <span className="font-medium text-slate-700">History Perbaikan</span>
           </div>

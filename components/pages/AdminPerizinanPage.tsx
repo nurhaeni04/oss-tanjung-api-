@@ -157,7 +157,7 @@ function AdminShell({
       <div className="mx-auto max-w-7xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-            <Link className="hover:text-blue-600" href="/">Admin Perizinan</Link>
+            <Link className="hover:text-blue-600" href="/admin-perizinan">Admin Perizinan</Link>
             <span className="mx-2" aria-hidden="true">/</span>
             <span className="text-slate-800">{title}</span>
           </nav>

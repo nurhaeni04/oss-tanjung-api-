@@ -1241,7 +1241,7 @@ function DatePickerField({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [displayMonth, setDisplayMonth] = useState(() => {
-    const timestamp = parseInventoryDate(value) ?? Date.now();
+    const timestamp = parseInventoryDate(value) ?? 0;
     const selectedDate = new Date(timestamp);
     return new Date(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1);
   });
@@ -1281,14 +1281,14 @@ function DatePickerField({
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           onClick={() => {
-            if (!isOpen) {
-              const timestamp = parseInventoryDate(value);
-              if (timestamp !== null) {
-                const date = new Date(timestamp);
-                setDisplayMonth(new Date(date.getUTCFullYear(), date.getUTCMonth(), 1));
-              }
+            if (isOpen) {
+              setIsOpen(false);
+              return;
             }
-            setIsOpen((open) => !open);
+            const timestamp = parseInventoryDate(value);
+            const date = timestamp === null ? new Date() : new Date(timestamp);
+            setDisplayMonth(new Date(date.getUTCFullYear(), date.getUTCMonth(), 1));
+            setIsOpen(true);
           }}
           className={`${inputStyle} mt-0 flex items-center justify-between bg-white text-left`}
         >

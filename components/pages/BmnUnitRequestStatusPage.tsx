@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type UnitRequest = {
@@ -230,7 +231,7 @@ export default function BmnUnitRequestStatusPage() {
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-4 text-sm sm:px-6">
           <div className="flex items-center gap-2 text-slate-500">
-            <span>Menu BMN</span>
+            <Link href="/menu-bmn" className="transition-colors hover:text-blue-600">Menu BMN</Link>
             <span aria-hidden="true">›</span>
             <span className="font-medium text-slate-700">Status Permintaan Unit</span>
           </div>

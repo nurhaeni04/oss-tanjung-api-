@@ -42,6 +42,11 @@ export function getStandaloneHref(label: string) {
   return `/${slugify(label)}`;
 }
 
+export function getNavigationGroupHref(groupTitle: string) {
+  const prefix = groupPrefixes[groupTitle];
+  return prefix ? `/${prefix}` : getStandaloneHref(groupTitle);
+}
+
 export type NavigationEntry = {
   label: string;
   href: string;
@@ -210,7 +215,11 @@ export const standaloneMenus = [
 ];
 
 export const navigationEntries: NavigationEntry[] = [
-  { label: "Menu BMN", href: "/menu-bmn", section: "Menu BMN" },
+  ...menuGroups.map((group) => ({
+    label: group.title,
+    href: getNavigationGroupHref(group.title),
+    section: group.title,
+  })),
   ...menuGroups.flatMap((group) =>
     group.items.flatMap((item) => {
       const parentEntry = {

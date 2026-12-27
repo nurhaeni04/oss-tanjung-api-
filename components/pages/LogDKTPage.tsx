@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 type LogDKTForm = {
@@ -75,7 +76,7 @@ export default function LogDKTPage() {
     <section className="flex-1 overflow-hidden bg-slate-50">
       <div className="flex min-h-[calc(100vh-5rem)] flex-col">
         <div className="flex items-center border-b border-slate-200 bg-white px-4 py-4 text-sm text-slate-500 sm:px-6 lg:px-8">
-          <span>AVSEC</span>
+          <Link href="/avsec" className="transition-colors hover:text-blue-600">AVSEC</Link>
           <span aria-hidden="true" className="mx-2">›</span>
           <span className="font-medium text-slate-700">Log DKT</span>
         </div>

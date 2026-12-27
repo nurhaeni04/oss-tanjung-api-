@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -127,9 +128,11 @@ export default function BmnRegistrationPage() {
             >
               ×
             </button>
-            <h1 className="mr-auto px-3 text-base font-medium text-slate-800">
-              Registrasi Barang Baru
-            </h1>
+            <nav aria-label="Breadcrumb" className="mr-auto flex items-center gap-2 px-3 text-sm text-slate-500">
+              <Link href="/menu-bmn" className="transition-colors hover:text-blue-600">Menu BMN</Link>
+              <span aria-hidden="true">›</span>
+              <h1 className="text-base font-medium text-slate-800">Registrasi Barang Baru</h1>
+            </nav>
             <div className="flex items-center gap-2">
               <button
                 type="button"
