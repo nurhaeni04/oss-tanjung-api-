@@ -23,30 +23,51 @@ export default function LogbookSolarPage() {
   const [form, setForm] = useState<SolarForm>(initialForm);
   const [isOpen, setIsOpen] = useState(false);
   const [idError, setIdError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string | null>(null);
+  const [solarUsageError, setSolarUsageError] = useState<string | null>(null);
   const [savedForm, setSavedForm] = useState<SolarForm | null>(null);
 
   function openForm() {
     setForm(savedForm ? { ...savedForm } : { ...initialForm });
     setIdError(null);
+    setDateError(null);
+    setSolarUsageError(null);
     setIsOpen(true);
   }
 
   function updateField(field: keyof Omit<SolarForm, "solarUsage">, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
-    if (field === "id") setIdError(null);
+    if (field === "id") setIdError(value.trim() ? null : "Id wajib diisi.");
+    if (field === "date") setDateError(getDateValidationError(value));
   }
 
   function updateSolarUsage(amount: number) {
-    setForm((current) => ({ ...current, solarUsage: current.solarUsage + amount }));
+    setSolarUsageError(null);
+    setForm((current) => {
+      const currentUsage = Number.isSafeInteger(current.solarUsage) && current.solarUsage >= 0
+        ? current.solarUsage
+        : 0;
+      return { ...current, solarUsage: Math.max(0, currentUsage + amount) };
+    });
   }
 
   function saveForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.id.trim()) {
-      setIdError("Id wajib diisi.");
+    const nextIdError = form.id.trim() ? null : "Id wajib diisi.";
+    const nextDateError = getDateValidationError(form.date);
+    const solarUsage = Number(form.solarUsage);
+    const nextSolarUsageError = Number.isSafeInteger(solarUsage) && solarUsage >= 0
+      ? null
+      : "Penggunaan solar harus berupa angka nol atau lebih.";
+    setIdError(nextIdError);
+    setDateError(nextDateError);
+    setSolarUsageError(nextSolarUsageError);
+
+    if (nextIdError || nextDateError || nextSolarUsageError) {
       return;
     }
-    setSavedForm({ ...form });
+
+    setSavedForm({ ...form, solarUsage });
     setIsOpen(false);
   }
 
@@ -67,6 +88,8 @@ export default function LogbookSolarPage() {
         <SolarDrawer
           form={form}
           idError={idError}
+          dateError={dateError}
+          solarUsageError={solarUsageError}
           onChange={updateField}
           onSolarUsageChange={updateSolarUsage}
           onCancel={() => setIsOpen(false)}
@@ -80,6 +103,8 @@ export default function LogbookSolarPage() {
 function SolarDrawer({
   form,
   idError,
+  dateError,
+  solarUsageError,
   onChange,
   onSolarUsageChange,
   onCancel,
@@ -87,6 +112,8 @@ function SolarDrawer({
 }: {
   form: SolarForm;
   idError: string | null;
+  dateError: string | null;
+  solarUsageError: string | null;
   onChange: (field: keyof Omit<SolarForm, "solarUsage">, value: string) => void;
   onSolarUsageChange: (amount: number) => void;
   onCancel: () => void;
@@ -106,7 +133,7 @@ function SolarDrawer({
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5 sm:px-10">
             <label className={fieldLabel}>
               Id*
-              <input type="text" value={form.id} onChange={(event) => onChange("id", event.target.value)} className={inputStyle} />
+              <input type="text" value={form.id} onChange={(event) => onChange("id", event.target.value)} aria-invalid={Boolean(idError)} className={inputStyle} />
               {idError && <span className="mt-1 block text-xs text-red-500">{idError}</span>}
             </label>
             <label className={fieldLabel}>
@@ -118,10 +145,10 @@ function SolarDrawer({
             <label className={fieldLabel}>
               Tanggal
               <span className="relative mt-1 block">
-                <input type="date" value={form.date} onChange={(event) => onChange("date", event.target.value)} placeholder="mm/dd/yyyy" className={`${inputStyle} pr-10`} />
+                <input type="date" value={form.date} onChange={(event) => onChange("date", event.target.value)} placeholder="mm/dd/yyyy" aria-invalid={Boolean(dateError)} className={`${inputStyle} pr-10`} />
                 <CalendarIcon />
               </span>
-              <span className="mt-1 flex items-center gap-1 text-xs text-red-500"><ErrorIcon />This entry is invalid</span>
+              {dateError && <span role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-500"><ErrorIcon />{dateError}</span>}
             </label>
             <label className={fieldLabel}>
               Nama Personil
@@ -133,10 +160,11 @@ function SolarDrawer({
             <div>
               <p className={fieldLabel}>Penggunaan Solar</p>
               <div className="mt-1 flex items-center rounded-md border border-slate-300">
-                <input type="number" value={form.solarUsage} readOnly className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 outline-none" />
+                <input type="number" value={form.solarUsage} min={0} readOnly aria-invalid={Boolean(solarUsageError)} className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 outline-none" />
                 <button type="button" aria-label="Kurangi penggunaan solar" onClick={() => onSolarUsageChange(-1)} className={stepperButton}>−</button>
                 <button type="button" aria-label="Tambah penggunaan solar" onClick={() => onSolarUsageChange(1)} className={stepperButton}>+</button>
               </div>
+              {solarUsageError && <span role="alert" className="mt-1 block text-xs text-red-500">{solarUsageError}</span>}
             </div>
             <div>
               <p className={fieldLabel}>Dokumentasi</p>
@@ -149,6 +177,23 @@ function SolarDrawer({
       </aside>
     </div>
   );
+}
+
+function getDateValidationError(value: string): string | null {
+  if (!value) return "Tanggal wajib diisi.";
+
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "Tanggal tidak valid.";
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const isValid = date.getUTCFullYear() === year
+    && date.getUTCMonth() === month - 1
+    && date.getUTCDate() === day;
+
+  return isValid ? null : "Tanggal tidak valid.";
 }
 
 const inputStyle = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100";
